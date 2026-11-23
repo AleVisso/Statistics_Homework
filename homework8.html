@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homework — Modes of Convergence & Bayesian Inference</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        warm: {
+                            bg: '#fcf8f2',
+                            card: '#ffffff',
+                            border: '#e7d7c1',
+                            accent: '#b45309',
+                            terracotta: '#c2410c',
+                            amber: '#d97706',
+                            muted: '#78716c'
+                        },
+                        terracotta: {
+                            500: '#ea580c',
+                            600: '#c2410c',
+                            700: '#9a3412'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body {
+            background-color: #fcf8f2;
+            color: #292524;
+        }
+        .warm-glow {
+            box-shadow: 0 10px 30px rgba(180, 83, 9, 0.08);
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #fcf8f2; }
+        ::-webkit-scrollbar-thumb { background: #d7ccc8; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #bcaaa4; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-amber-500 selection:text-white">
+
+    <header class="border-b border-amber-200 bg-white/90 backdrop-blur-xl sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-xl font-bold bg-gradient-to-r from-amber-700 via-terracotta-600 to-orange-700 bg-clip-text text-transparent">
+                    Modes of Convergence &amp; Bayesian Inference
+                </h1>
+                <p class="text-xs text-stone-500 mt-0.5">LLN, CLT, $\sqrt{n}$ Scaling, &amp; Prior–Likelihood–Posterior Updating</p>
+            </div>
+
+            <nav class="flex flex-wrap justify-center gap-1.5 bg-amber-100/70 p-1.5 rounded-2xl border border-amber-200">
+                <button onclick="switchTab('section1')" id="btn-section1" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 bg-amber-600 text-white shadow-md">
+                    1. Modes of Convergence
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8">
+
+        <section id="section1" class="tab-content space-y-8">
+            <div class="bg-white border border-amber-200 rounded-3xl p-6 sm:p-8 warm-glow shadow-sm max-w-5xl mx-auto space-y-6">
+                <h3 class="text-xl font-bold text-amber-900 text-center">
+                    Modes of Convergence, Limit Theorems, and the Role of $\sqrt{n}$
+                </h3>
+
+                <div class="space-y-4 text-stone-700 text-xs sm:text-sm leading-relaxed">
+                    <div class="p-5 bg-amber-50/50 border border-amber-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-amber-800 text-sm">1. Main Modes of Convergence and How They Differ</h4>
+                        <ul class="list-disc list-inside space-y-1.5 pl-2">
+                            <li><strong>Almost sure convergence ($X_n \xrightarrow{\text{a.s.}} X$):</strong> $P\big(\{\omega : \lim_{n \to \infty} X_n(\omega) = X(\omega)\}\big) = 1$; trajectory-wise convergence outside a null set.</li>
+                            <li><strong>Convergence in probability ($X_n \xrightarrow{P} X$):</strong> $\lim_{n \to \infty} P(|X_n - X| > \varepsilon) = 0$ for every $\varepsilon > 0$; the probability of a deviation at each fixed $n$ vanishes.</li>
+                            <li><strong>Mean-square / $L^2$ convergence ($X_n \xrightarrow{L^2} X$):</strong> $\lim_{n \to \infty} \mathbb{E}[(X_n - X)^2] = 0$; implies convergence in probability via Chebyshev's inequality, $P(|X_n - X| > \varepsilon) \le \mathbb{E}[(X_n - X)^2]/\varepsilon^2$.</li>
+                            <li><strong>Convergence in distribution ($X_n \xrightarrow{d} X$):</strong> $\lim_{n \to \infty} F_{X_n}(x) = F_X(x)$ at every continuity point $x$ of $F_X$; concerns laws rather than pointwise values.</li>
+                        </ul>
+                        <p>
+                            <strong>Hierarchy:</strong> $X_n \xrightarrow{\text{a.s.}} X \Rightarrow X_n \xrightarrow{P} X$, $\;X_n \xrightarrow{L^2} X \Rightarrow X_n \xrightarrow{P} X$, and $X_n \xrightarrow{P} X \Rightarrow X_n \xrightarrow{d} X$ (the last converse holds when the limit is a constant). No other implication holds in general:
+                        </p>
+                        <ul class="list-disc list-inside space-y-1.5 pl-2 text-stone-600">
+                            <li><strong>$P$ and $L^2$ do not imply a.s.:</strong> let $X_n = \mathbf{1}_{A_n}$ with independent events, $P(A_n) = 1/n$. Then $X_n \to 0$ in probability and in $L^2$ ($\mathbb{E}[X_n^2] = 1/n$), but $\sum 1/n = \infty$, so by the second Borel–Cantelli lemma $X_n = 1$ infinitely often almost surely.</li>
+                            <li><strong>a.s. does not imply $L^2$:</strong> let $U \sim \mathrm{Unif}(0,1)$ and $X_n = n\,\mathbf{1}\{U < 1/n\}$. Then $X_n \to 0$ for every $U &gt; 0$, but $\mathbb{E}[X_n^2] = n \to \infty$.</li>
+                            <li><strong>$d$ does not imply $P$:</strong> if $Z \sim \mathcal{N}(0,1)$ and $X_n = (-1)^n Z$, then every $X_n \sim \mathcal{N}(0,1)$, so $X_n \xrightarrow{d} \mathcal{N}(0,1)$, but $X_n$ does not converge in probability, since $|X_n - X_{n+1}| = 2|Z|$.</li>
+                        </ul>
+                        <p class="text-xs text-stone-600 pt-1">
+                            In short: a.s. is a statement about every single trajectory, $P$ only controls the chance of a large error at each fixed $n$, $L^2$ also quantifies the size of the error through the mean squared error, and $d$ says nothing about $X_n(\omega)$ itself, only about its distribution.
+                        </p>
+                    </div>
+
+                    <div class="p-5 bg-orange-50/50 border border-orange-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-terracotta-700">2. Roles in LLN, CLT, and Statistical Inference</h4>
+                        <p>
+                            For i.i.d. variables with mean $\mu$ and variance $\sigma^2 < \infty$, the <strong>Strong LLN</strong> gives $\bar{X}_n \xrightarrow{\text{a.s.}} \mu$ and the <strong>Weak LLN</strong> gives $\bar{X}_n \xrightarrow{P} \mu$ (under finite variance, also $\bar{X}_n \xrightarrow{L^2} \mu$, since $\mathbb{E}[(\bar{X}_n - \mu)^2] = \sigma^2/n$). Finite variance is only needed for the $L^2$ statement: for i.i.d. data the Strong LLN already holds when $\mathbb{E}|X_1| < \infty$. The <strong>Central Limit Theorem</strong> uses convergence in distribution on the standardized sum:
+                        </p>
+                        $$ \frac{\bar{X}_n - \mu}{\sigma / \sqrt{n}} = \frac{\sqrt{n}(\bar{X}_n - \mu)}{\sigma} \xrightarrow{d} \mathcal{N}(0, 1) $$
+                        <p>
+                            The two theorems say different things: the LLN says <em>where</em> $\bar{X}_n$ goes (a constant), the CLT says <em>how fast and with what shape</em> the error shrinks (order $1/\sqrt{n}$, Gaussian fluctuations). Combined with Slutsky's theorem and the delta method, $\xrightarrow{d}$ lets us replace unknown scale parameters with consistent estimators and approximate sampling distributions of smooth statistics.
+                        </p>
+                        <ul class="list-disc list-inside space-y-1.5 pl-2">
+                            <li><strong>Consistency of estimators:</strong> weak consistency is $\hat\theta_n \xrightarrow{P} \theta$, strong consistency is $\hat\theta_n \xrightarrow{\text{a.s.}} \theta$, and $\mathrm{MSE}(\hat\theta_n) = \operatorname{Var} + \mathrm{bias}^2 \to 0$ is $L^2$ consistency, which implies the weak one.</li>
+                            <li><strong>Asymptotic normality:</strong> e.g. for the MLE, $\sqrt{n}(\hat\theta_n - \theta) \xrightarrow{d} \mathcal{N}(0, I(\theta)^{-1})$, which yields Wald confidence intervals $\hat\theta_n \pm 1.96\,\widehat{\mathrm{se}}$ with $\widehat{\mathrm{se}} \propto 1/\sqrt{n}$.</li>
+                            <li><strong>t-type statistics:</strong> $\sqrt{n}(\bar{X}_n - \mu)/S_n \xrightarrow{d} \mathcal{N}(0,1)$ by Slutsky, because $S_n \xrightarrow{P} \sigma$.</li>
+                        </ul>
+                    </div>
+
+                    <div class="p-5 bg-amber-50/60 border border-amber-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-amber-800 text-sm">3. Why $\sqrt{n}$ Appears: Variance Additivity and Independence</h4>
+                        <p>
+                            Under independence (or zero pairwise covariance), variances add across $n$ summands: $\operatorname{Var}\!\left(\sum_{i=1}^n X_i\right) = n\sigma^2$. Dividing by $n$ to form the sample mean $\bar{X}_n$ scales variance by $1/n^2$, giving $\operatorname{Var}(\bar{X}_n) = \sigma^2 / n$ and standard error $\sigma / \sqrt{n}$.
+                        </p>
+                        <p>
+                            Multiplying $\bar{X}_n - \mu$ by $\sqrt{n}$ stabilizes the standard deviation at $\sigma$, preventing the limit from collapsing to a point mass at $0$ or exploding. In statistical inference, $\sqrt{n}$ sets both the $1/\sqrt{n}$ shrinkage rate of estimation error / confidence interval width and the normal scaling of asymptotic inference: to halve the error one needs four times as much data.
+                        </p>
+                        <p>
+                            <strong>Role of independence.</strong> In general $\operatorname{Var}\!\left(\sum_{i=1}^n X_i\right) = n\sigma^2 + 2\sum_{i<j} \operatorname{Cov}(X_i, X_j)$. With extreme dependence ($X_i = X$ for all $i$) the variance is $n^2\sigma^2$ and $\operatorname{Var}(\bar{X}_n) = \sigma^2$ never shrinks, so there is no LLN. For weakly dependent stationary data with summable covariances the $\sqrt{n}$ rate survives, but $\sigma^2$ is replaced by the long-run variance $\sigma^2 + 2\sum_{h \ge 1} \gamma(h)$, so ignoring the dependence gives wrong standard errors.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    <script>
+        function switchTab(sectionId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(sectionId).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 text-stone-700 hover:text-amber-900 hover:bg-amber-200/50";
+            });
+
+            const activeBtn = document.getElementById('btn-' + sectionId);
+            activeBtn.className = "tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 bg-amber-600 text-white shadow-md";
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
