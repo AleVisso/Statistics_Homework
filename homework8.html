@@ -71,6 +71,9 @@
                 <button onclick="switchTab('section1')" id="btn-section1" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 bg-amber-600 text-white shadow-md">
                     1. Modes of Convergence
                 </button>
+                 <button onclick="switchTab('section2')" id="btn-section2" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 text-stone-700 hover:text-amber-900 hover:bg-amber-200/50">
+                    2. Bayes &amp; Inference
+                </button>
             </nav>
         </div>
     </header>
@@ -132,6 +135,69 @@
                         <p>
                             <strong>Role of independence.</strong> In general $\operatorname{Var}\!\left(\sum_{i=1}^n X_i\right) = n\sigma^2 + 2\sum_{i<j} \operatorname{Cov}(X_i, X_j)$. With extreme dependence ($X_i = X$ for all $i$) the variance is $n^2\sigma^2$ and $\operatorname{Var}(\bar{X}_n) = \sigma^2$ never shrinks, so there is no LLN. For weakly dependent stationary data with summable covariances the $\sqrt{n}$ rate survives, but $\sigma^2$ is replaced by the long-run variance $\sigma^2 + 2\sum_{h \ge 1} \gamma(h)$, so ignoring the dependence gives wrong standard errors.
                         </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="section2" class="tab-content hidden space-y-8">
+            <div class="bg-white border border-amber-200 rounded-3xl p-6 sm:p-8 warm-glow shadow-sm max-w-5xl mx-auto space-y-6">
+                <h3 class="text-xl font-bold text-amber-900 text-center">
+                    Conditional Probability, Bayes' Theorem, and Bayesian Updating
+                </h3>
+
+                <div class="space-y-4 text-stone-700 text-xs sm:text-sm leading-relaxed">
+                    <div class="p-5 bg-amber-50/50 border border-amber-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-amber-800 text-sm">1. Conditional Probability &amp; Bayes' Theorem</h4>
+                        <p>
+                            In probability theory, $P(A \mid B) = P(A \cap B)/P(B)$ (for $P(B) > 0$) restricts probability to event $B$. Together with the law of total probability over a partition $\{B_j\}$ it gives Bayes' theorem for events:
+                        </p>
+                        $$ P(B_i \mid A) = \frac{P(A \mid B_i)\, P(B_i)}{\sum_j P(A \mid B_j)\, P(B_j)} $$
+                        <p>
+                            In statistics the same rule is applied to data $y$ and an unknown parameter $\theta$, which is treated as a random quantity describing our uncertainty:
+                        </p>
+                        $$ p(\theta \mid y) = \frac{p(y \mid \theta)\, p(\theta)}{p(y)}, \qquad p(y) = \int_{\Theta} p(y \mid \theta)\, p(\theta)\, d\theta $$
+                        <p>
+                            The denominator does not depend on $\theta$; it is only a normalizing constant, so $p(\theta \mid y) \propto p(y \mid \theta)\, p(\theta)$, that is, posterior $\propto$ likelihood $\times$ prior.
+                        </p>
+                    </div>
+
+                    <div class="p-5 bg-orange-50/50 border border-orange-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-terracotta-700">2. Prior, Likelihood, and Posterior</h4>
+                        <ul class="list-disc list-inside space-y-1.5 pl-2">
+                            <li><strong>Prior $p(\theta)$:</strong> Initial plausibility distribution over $\theta$ before observing $y$.</li>
+                            <li><strong>Likelihood $p(y \mid \theta)$:</strong> Compatibility of candidate values $\theta$ with the observed data $y$ under the model. As a function of $\theta$ (with $y$ fixed) it is <em>not</em> a probability distribution over $\theta$ and does not integrate to 1.</li>
+                            <li><strong>Posterior $p(\theta \mid y)$:</strong> Updated distribution over $\theta$ after observing $y$, proportional to $p(\theta)\,p(y \mid \theta)$.</li>
+                        </ul>
+                        <p class="text-xs text-stone-600 pt-1">
+                            Sequential updating is central because yesterday's posterior becomes today's prior when new observations arrive, while delivering full posterior uncertainty for parameters and predictions (credible intervals, posterior predictive distributions, decisions). Updating also links back to Section 1: as $n$ grows the likelihood dominates, the posterior concentrates around the true value at rate $1/\sqrt{n}$ and becomes approximately normal (Bernstein–von Mises), so the influence of the prior fades.
+                        </p>
+                    </div>
+
+                    <div class="p-5 bg-amber-50/60 border border-amber-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-amber-800 text-sm">3. Examples: Priors and Likelihoods in Action</h4>
+                        <p>
+                            <strong>Diagnostic test (events).</strong> Let $D$ = disease with prior $P(D) = 0.01$, sensitivity $P(+ \mid D) = 0.95$ and false-positive rate $P(+ \mid D^c) = 0.10$. Then $P(D \mid +) = \frac{0.95 \cdot 0.01}{0.95 \cdot 0.01 + 0.10 \cdot 0.99} \approx 0.088$: even with a positive result of an accurate test the posterior is below 9%, because the prior is low. This shows how strongly the prior shapes the conclusion.
+                        </p>
+                        <p>
+                            <strong>Beta–Binomial (e.g., success rate $\theta$):</strong> With $\theta \sim \operatorname{Beta}(\alpha_0, \beta_0)$ and $k$ successes in $n$ trials, the likelihood is $\propto \theta^k (1-\theta)^{n-k}$ and the posterior is $\operatorname{Beta}(\alpha_0 + k, \beta_0 + n - k)$ with mean
+                        </p>
+                        $$ \frac{\alpha_0 + k}{\alpha_0 + \beta_0 + n} = \underbrace{\frac{n}{\alpha_0 + \beta_0 + n}}_{w}\,\frac{k}{n} + (1 - w)\,\frac{\alpha_0}{\alpha_0 + \beta_0} $$
+                        <p>
+                            a weighted average of the sample proportion and the prior mean, with $\alpha_0 + \beta_0$ acting as a prior sample size: the prior's influence fades as $n$ grows.
+                        </p>
+                        <p>
+                            <strong>Normal–Normal (mean $\mu$, known $\sigma^2$):</strong> With $\mu \sim \mathcal{N}(\mu_0, \tau_0^2)$ and sample mean $\bar{x}$, posterior precision adds prior and data precisions, $\tau_n^{-2} = \tau_0^{-2} + n\sigma^{-2}$, and the posterior mean is the precision-weighted average
+                        </p>
+                        $$ \mu_n = \frac{\tau_0^{-2}\mu_0 + n\sigma^{-2}\bar{x}}{\tau_0^{-2} + n\sigma^{-2}} $$
+                    </div>
+
+                    <div class="p-5 bg-orange-50/50 border border-orange-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-terracotta-700">4. Advantages, Limitations, and Influence on Conclusions</h4>
+                        <ul class="list-disc list-inside space-y-1.5 pl-2">
+                            <li><strong>Advantages:</strong> incorporates external knowledge and acts as natural regularization; gives direct probability statements about $\theta$ (credible intervals); valid in small samples without asymptotics; coherent sequential updating; propagates uncertainty into predictions.</li>
+                            <li><strong>Limitations:</strong> conclusions can depend on the prior, especially for small $n$ (so sensitivity analysis is needed) and the choice of a non-informative prior is itself debatable; $p(y)$ is often intractable and requires conjugacy or numerical methods (MCMC); a misspecified likelihood yields misleading posteriors however large $n$ is.</li>
+                            <li><strong>Influence on conclusions:</strong> a strong prior (large $\alpha_0 + \beta_0$ or small $\tau_0^2$) pulls the posterior toward it, a vague prior lets the data speak, and with large $n$ different reasonable priors lead to practically the same posterior.</li>
+                        </ul>
                     </div>
                 </div>
             </div>
