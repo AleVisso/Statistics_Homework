@@ -71,10 +71,10 @@
                 <button onclick="switchTab('section1')" id="btn-section1" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 bg-amber-600 text-white shadow-md">
                     1. Modes of Convergence
                 </button>
-                 <button onclick="switchTab('section2')" id="btn-section2" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 text-stone-700 hover:text-amber-900 hover:bg-amber-200/50">
+                <button onclick="switchTab('section2')" id="btn-section2" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 text-stone-700 hover:text-amber-900 hover:bg-amber-200/50">
                     2. Bayes &amp; Inference
                 </button>
-                 <button onclick="switchTab('section3')" id="btn-section3" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 text-stone-700 hover:text-amber-900 hover:bg-amber-200/50">
+                <button onclick="switchTab('section3')" id="btn-section3" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 text-stone-700 hover:text-amber-900 hover:bg-amber-200/50">
                     3. Interactive Laboratory
                 </button>
             </nav>
@@ -142,6 +142,7 @@
                 </div>
             </div>
         </section>
+
         <section id="section2" class="tab-content hidden space-y-8">
             <div class="bg-white border border-amber-200 rounded-3xl p-6 sm:p-8 warm-glow shadow-sm max-w-5xl mx-auto space-y-6">
                 <h3 class="text-xl font-bold text-amber-900 text-center">
@@ -205,6 +206,7 @@
                 </div>
             </div>
         </section>
+
         <section id="section3" class="tab-content hidden space-y-8">
             <div class="bg-white border border-amber-200 rounded-3xl p-6 sm:p-8 warm-glow shadow-sm max-w-5xl mx-auto space-y-6">
                 <h3 class="text-xl font-bold text-amber-900 text-center">
@@ -275,7 +277,11 @@
                 </div>
             </div>
         </section>
+
+    </main>
+
     <script>
+        const EPS = 0.05;   
         function switchTab(sectionId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             document.getElementById(sectionId).classList.remove('hidden');
@@ -289,6 +295,125 @@
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
+
+        function drawSample(dist) {
+            if (dist === 'exp') return -Math.log(1 - Math.random());
+            if (dist === 'bernoulli') return Math.random() < 0.3 ? 1 : 0;
+            return Math.random();
+        }
+
+        function runConvergenceSim() {
+            const dist = document.getElementById('distSelect').value;
+            const n = Math.min(10000, Math.max(10, parseInt(document.getElementById('simN').value) || 200));
+            const runs = Math.min(20000, Math.max(100, parseInt(document.getElementById('simRuns').value) || 2000));
+
+            let mu = 1.0, varX = 1.0;
+            if (dist === 'bernoulli') { mu = 0.3; varX = 0.21; }
+            else if (dist === 'uniform') { mu = 0.5; varX = 1 / 12; }
+            const sdX = Math.sqrt(varX);
+
+            let sumSqMeanErr = 0, exceed = 0;
+            let sumZ = 0, sumZ2 = 0, within196 = 0;
+
+            for (let r = 0; r < runs; r++) {
+                let s = 0;
+                for (let i = 0; i < n; i++) s += drawSample(dist);
+                const xbar = s / n;
+                const err = xbar - mu;
+                sumSqMeanErr += err * err;
+                if (Math.abs(err) > EPS) exceed++;
+
+                const z = (Math.sqrt(n) * err) / sdX;
+                sumZ += z;
+                sumZ2 += z * z;
+                if (Math.abs(z) <= 1.96) within196++;
+            }
+
+            const empMse = sumSqMeanErr / runs;
+            const thMse = varX / n;
+            const empZMean = sumZ / runs;
+            const empZVar = sumZ2 / runs - empZMean * empZMean;
+            const empCov95 = within196 / runs;
+            const bound = Math.min(1, varX / (n * EPS * EPS));   
+
+            const el = document.getElementById('convResult');
+            el.innerHTML = `
+                <p><strong>$L^2$ / LLN MSE $\\mathbb{E}[(\\bar{X}_n - \\mu)^2]$:</strong> ${empMse.toExponential(3)} (theory $\\sigma^2/n = ${thMse.toExponential(3)}$)</p>
+                <p><strong>In probability, $P(|\\bar{X}_n - \\mu| > ${EPS})$:</strong> ${(exceed / runs * 100).toFixed(1)}% (Chebyshev bound ${(bound * 100).toFixed(1)}%; tends to 0 as $n$ grows)</p>
+                <p><strong>$\\sqrt{n}$-CLT Mean ($Z_n$):</strong> ${empZMean.toFixed(4)} (target $0$)</p>
+                <p><strong>$\\sqrt{n}$-CLT Variance ($Z_n$):</strong> ${empZVar.toFixed(4)} (target $1$)</p>
+                <p><strong>$|Z_n| \\le 1.96$ Share:</strong> ${(empCov95 * 100).toFixed(1)}% (normal $\\approx 95.0\\%$)</p>
+            `;
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise([el]);
+            }
+        }
+
+        function lgamma(z) {
+            const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+            let y = z, t = z + 5.5, s = 1.000000000190015;
+            t -= (z + 0.5) * Math.log(t);
+            for (let j = 0; j < 6; j++) s += c[j] / ++y;
+            return -t + Math.log(2.5066282746310005 * s / z);
+        }
+
+        const betaPdf = (x, a, b) => Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + (a - 1) * Math.log(x) + (b - 1) * Math.log(1 - x));
+
+        function runBayesUpdate() {
+            const a0 = Math.max(0.1, parseFloat(document.getElementById('priorAlpha').value) || 2);
+            const b0 = Math.max(0.1, parseFloat(document.getElementById('priorBeta').value) || 2);
+            const n = Math.max(1, parseInt(document.getElementById('obsN').value) || 10);
+            const k = Math.min(n, Math.max(0, parseInt(document.getElementById('obsK').value) || 0));
+
+            const aPost = a0 + k;
+            const bPost = b0 + (n - k);
+
+            const priorMean = a0 / (a0 + b0);
+            const mle = k / n;
+            const postMean = aPost / (aPost + bPost);
+            const postVar = (aPost * bPost) / (Math.pow(aPost + bPost, 2) * (aPost + bPost + 1));
+            const weightData = n / (a0 + b0 + n);
+
+            // Grid evaluation: prior, normalized likelihood, posterior, 95% credible interval
+            const G = 200, xs = Array.from({ length: G }, (_, i) => (i + 0.5) / G);
+            const P = xs.map(x => betaPdf(x, a0, b0));
+            const L = xs.map(x => betaPdf(x, k + 1, n - k + 1));   // likelihood θ^k(1-θ)^(n-k), rescaled to area 1
+            const Q = xs.map(x => betaPdf(x, aPost, bPost));
+            let cum = 0, lo = null, hi = null;
+            Q.forEach((q, i) => { cum += q / G; if (lo === null && cum >= 0.025) lo = xs[i]; if (hi === null && cum >= 0.975) hi = xs[i]; });
+
+            const el = document.getElementById('bayesResult');
+            el.innerHTML = `
+                <p><strong>Posterior:</strong> $\\operatorname{Beta}(${aPost.toFixed(2)}, ${bPost.toFixed(2)})$</p>
+                <p><strong>Prior Mean vs. Sample MLE:</strong> ${priorMean.toFixed(4)} vs. ${mle.toFixed(4)}</p>
+                <p><strong>Posterior Mean $\\mathbb{E}[\\theta \\mid y]$:</strong> ${postMean.toFixed(4)} (data weight ${(weightData * 100).toFixed(1)}%)</p>
+                <p><strong>Posterior SD:</strong> ${Math.sqrt(postVar).toFixed(4)}</p>
+                <p><strong>95% credible interval:</strong> [${(lo ?? 0).toFixed(3)}, ${(hi ?? 1).toFixed(3)}]</p>
+            `;
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise([el]);
+            }
+            const W = 320, H = 150, pad = 20, mx = Math.max(...P, ...L, ...Q);
+            const path = (ys, col) => `<path d="${ys.map((y, i) => (i ? 'L' : 'M') + (pad + i * (W - 2 * pad) / (G - 1)).toFixed(1) + ',' + (H - pad - Math.min(y / mx, 1) * (H - 2 * pad)).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="2"/>`;
+            document.getElementById('bayesPlot').innerHTML = `
+                <svg viewBox="0 0 ${W} ${H}" class="w-full">
+                    <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#d7ccc8"/>
+                    <text x="${pad}" y="${H - 6}" font-size="9" fill="#78716c">0</text>
+                    <text x="${W / 2 - 8}" y="${H - 6}" font-size="9" fill="#78716c">θ</text>
+                    <text x="${W - pad - 4}" y="${H - 6}" font-size="9" fill="#78716c">1</text>
+                    ${path(P, '#78716c')}${path(L, '#d97706')}${path(Q, '#c2410c')}
+                </svg>
+                <p class="text-xs flex flex-wrap justify-center gap-3 font-semibold">
+                    <span style="color:#78716c">— Prior</span>
+                    <span style="color:#d97706">— Likelihood (rescaled)</span>
+                    <span style="color:#c2410c">— Posterior</span>
+                </p>`;
+        }
+
+        window.onload = function() {
+            runConvergenceSim();
+            runBayesUpdate();
+        };
     </script>
 </body>
 </html>
