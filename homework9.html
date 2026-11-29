@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homework — Correlation, Regression & Independence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        warm: { bg: '#fcf8f2', card: '#ffffff', border: '#e7d7c1', accent: '#b45309', terracotta: '#c2410c', amber: '#d97706', muted: '#78716c' },
+                        terracotta: { 500: '#ea580c', 600: '#c2410c', 700: '#9a3412' }
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] } };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body { background-color: #fcf8f2; color: #292524; }
+        .warm-glow { box-shadow: 0 10px 30px rgba(180, 83, 9, 0.08); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #fcf8f2; }
+        ::-webkit-scrollbar-thumb { background: #d7ccc8; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #bcaaa4; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-amber-500 selection:text-white">
+
+    <header class="border-b border-amber-200 bg-white/90 backdrop-blur-xl sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-xl font-bold bg-gradient-to-r from-amber-700 via-terracotta-600 to-orange-700 bg-clip-text text-transparent">
+                    Correlation, Regression &amp; Independence
+                </h1>
+                <p class="text-xs text-stone-500 mt-0.5">Pearson $r$, Least Squares, the Two Regression Lines, &amp; Independence $\Rightarrow$ Uncorrelation</p>
+            </div>
+            <nav class="flex flex-wrap justify-center gap-1.5 bg-amber-100/70 p-1.5 rounded-2xl border border-amber-200">
+                <button onclick="switchTab('section1')" id="btn-section1" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 bg-amber-600 text-white shadow-md">1. Correlation &amp; Regression</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8">
+
+        <section id="section1" class="tab-content space-y-8">
+            <div class="bg-white border border-amber-200 rounded-3xl p-6 sm:p-8 warm-glow shadow-sm max-w-5xl mx-auto space-y-6">
+                <h3 class="text-xl font-bold text-amber-900 text-center">The Concept of Correlation and Its Relationship with Regression</h3>
+                <div class="space-y-4 text-stone-700 text-xs sm:text-sm leading-relaxed">
+                    <div class="p-5 bg-amber-50/50 border border-amber-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-amber-800 text-sm">1. Covariance and Pearson Correlation</h4>
+                        <p>The covariance of two random variables measures how they vary together, and the correlation coefficient standardizes it:</p>
+                        $$ \operatorname{Cov}(X,Y) = \mathbb{E}[(X-\mu_X)(Y-\mu_Y)] = \mathbb{E}[XY] - \mu_X\mu_Y, \qquad \rho_{XY} = \frac{\operatorname{Cov}(X,Y)}{\sigma_X\sigma_Y} $$
+                        <p>For a sample $(x_i, y_i)_{i=1}^n$ with $S_{xx} = \sum (x_i-\bar{x})^2$, $S_{yy} = \sum (y_i-\bar{y})^2$ and $S_{xy} = \sum (x_i-\bar{x})(y_i-\bar{y})$:</p>
+                        $$ r = \frac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}} $$
+                        <p>Key properties: $-1 \le r \le 1$ (Cauchy–Schwarz, Section 3); $r$ is symmetric in $X$ and $Y$; it is unchanged by positive affine transformations (and changes sign under a negative one); $|r| = 1$ if and only if the points lie exactly on a line. It measures only <strong>linear</strong> association.</p>
+                    </div>
+
+                    <div class="p-5 bg-orange-50/50 border border-orange-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-terracotta-700">2. Linear Regression: Finding $a$ and $b$</h4>
+                        <p>The regression of $Y$ on $X$ looks for the line $\hat{y} = a + b\,x$ minimizing $\sum (y_i - a - b x_i)^2$. Setting the partial derivatives to zero (Section 3) gives the unique solution</p>
+                        $$ b = \frac{S_{xy}}{S_{xx}} = r\,\frac{s_y}{s_x}, \qquad a = \bar{y} - b\,\bar{x} $$
+                        <p>Exchanging the roles gives the regression of $X$ on $Y$, $\hat{x} = a' + b'\,y$, with</p>
+                        $$ b' = \frac{S_{xy}}{S_{yy}} = r\,\frac{s_x}{s_y}, \qquad a' = \bar{x} - b'\,\bar{y} $$
+                        <p>The fraction of the variability of $Y$ explained by the line is $R^2 = 1 - \mathrm{SSE}/S_{yy} = r^2$.</p>
+                    </div>
+
+                    <div class="p-5 bg-amber-50/60 border border-amber-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-amber-800 text-sm">3. How Correlation and Regression Are Related</h4>
+                        <ul class="list-disc list-inside space-y-1.5 pl-2">
+                            <li><strong>Geometric mean:</strong> $b\,b' = r^2$, hence $r = \pm\sqrt{b\,b'}$, with the sign of $S_{xy}$ (the common sign of $b$ and $b'$).</li>
+                            <li><strong>Two different lines:</strong> regression is asymmetric (it predicts one variable from the other) while $r$ is symmetric. Both lines pass through $(\bar{x}, \bar{y})$.</li>
+                            <li><strong>Limit cases:</strong> the lines coincide if and only if $|r| = 1$; if $r = 0$ they become the horizontal line $y = \bar{y}$ and the vertical line $x = \bar{x}$; the closer $|r|$ is to 0, the wider the angle between them. This is the origin of «regression to the mean».</li>
+                            <li><strong>Not causation:</strong> neither $r$ nor the slope says that $X$ causes $Y$.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function switchTab(sectionId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(sectionId).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 text-stone-700 hover:text-amber-900 hover:bg-amber-200/50";
+            });
+            document.getElementById('btn-' + sectionId).className = "tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 bg-amber-600 text-white shadow-md";
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+    </script>
+</body>
+</html>
