@@ -45,6 +45,7 @@
             <nav class="flex flex-wrap justify-center gap-1.5 bg-amber-100/70 p-1.5 rounded-2xl border border-amber-200">
                 <button onclick="switchTab('section1')" id="btn-section1" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 bg-amber-600 text-white shadow-md">1. Correlation &amp; Regression</button>
                 <button onclick="switchTab('section2')" id="btn-section2" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 text-stone-700 hover:text-amber-900 hover:bg-amber-200/50">2. Regression Engine</button>
+                <button onclick="switchTab('section3')" id="btn-section3" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 text-stone-700 hover:text-amber-900 hover:bg-amber-200/50">3. Proofs</button>
             </nav>
         </div>
     </header>
@@ -112,6 +113,39 @@
 
                 <div id="analysisOutputContainer" class="space-y-6 hidden">
                     <div id="analysisGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+                </div>
+            </div>
+        </section>
+        <section id="section3" class="tab-content hidden space-y-8">
+            <div class="bg-white border border-amber-200 rounded-3xl p-6 sm:p-8 warm-glow shadow-sm max-w-5xl mx-auto space-y-6">
+                <h3 class="text-xl font-bold text-amber-900 text-center">Proofs: Least Squares, $r^2 = b\,b'$, and Independence $\Rightarrow$ Uncorrelation</h3>
+                <div class="space-y-4 text-stone-700 text-xs sm:text-sm leading-relaxed">
+                    <div class="p-5 bg-amber-50/50 border border-amber-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-amber-800 text-sm">1. Solving the Regression Problem for $a$ and $b$</h4>
+                        <p>Minimize $S(a,b) = \sum_{i=1}^n (y_i - a - b x_i)^2$. The normal equations are</p>
+                        $$ \frac{\partial S}{\partial a} = -2\sum (y_i - a - b x_i) = 0, \qquad \frac{\partial S}{\partial b} = -2\sum x_i (y_i - a - b x_i) = 0 $$
+                        <p>The first gives $a = \bar{y} - b\bar{x}$. Substituting in the second (and using $\sum (x_i - \bar{x}) = 0$) yields $\sum (x_i - \bar{x})\big[(y_i - \bar{y}) - b (x_i - \bar{x})\big] = 0$, that is $S_{xy} - b\,S_{xx} = 0$, so $b = S_{xy}/S_{xx}$ (if $S_{xx} > 0$). The Hessian $2\begin{pmatrix} n & \sum x_i \\ \sum x_i & \sum x_i^2 \end{pmatrix}$ has determinant $4 n S_{xx} > 0$ and positive diagonal, so it is positive definite and the critical point is the unique minimum. Swapping $x$ and $y$ gives $b' = S_{xy}/S_{yy}$ and $a' = \bar{x} - b'\bar{y}$.</p>
+                    </div>
+
+                    <div class="p-5 bg-orange-50/50 border border-orange-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-terracotta-700">2. $|r| \le 1$ and $r$ as the Geometric Mean of $b$ and $b'$</h4>
+                        <p>With $u_i = x_i - \bar{x}$ and $v_i = y_i - \bar{y}$, Cauchy–Schwarz gives $(\sum u_i v_i)^2 \le \sum u_i^2 \sum v_i^2$, i.e. $S_{xy}^2 \le S_{xx}S_{yy}$ and $|r| \le 1$, with equality iff $v = \lambda u$ (points exactly on a line). Moreover</p>
+                        $$ b\,b' = \frac{S_{xy}}{S_{xx}} \cdot \frac{S_{xy}}{S_{yy}} = \frac{S_{xy}^2}{S_{xx}S_{yy}} = r^2 \quad\Longrightarrow\quad r = \operatorname{sgn}(S_{xy})\sqrt{b\,b'} $$
+                        <p>Since $b$ and $b'$ both have the sign of $S_{xy}$, $r$ is the geometric mean of the two regression coefficients, taken with that sign. Also $\mathrm{SSE} = S_{yy} - b\,S_{xy} = S_{yy}(1 - r^2)$, so $R^2 = r^2$.</p>
+                    </div>
+
+                    <div class="p-5 bg-amber-50/60 border border-amber-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-amber-800 text-sm">3. Theorem: Independence Implies Uncorrelation</h4>
+                        <p><strong>Claim.</strong> If $X$ and $Y$ are independent with finite variances, then $\operatorname{Cov}(X,Y) = 0$ and, if $\sigma_X, \sigma_Y > 0$, $\rho_{XY} = 0$.</p>
+                        <p><strong>Proof.</strong> Finite second moments give $\mathbb{E}|XY| \le \sqrt{\mathbb{E}[X^2]\,\mathbb{E}[Y^2]} < \infty$, so $\mathbb{E}[XY]$ exists. Independence means the joint law is the product of the marginals. In the discrete case</p>
+                        $$ \mathbb{E}[XY] = \sum_{x}\sum_{y} xy\, p_X(x)\,p_Y(y) = \Big(\sum_x x\,p_X(x)\Big)\Big(\sum_y y\,p_Y(y)\Big) = \mathbb{E}[X]\,\mathbb{E}[Y] $$
+                        <p>In the continuous case $f_{X,Y}(x,y) = f_X(x) f_Y(y)$ and Fubini's theorem gives the same factorization (in general, Fubini–Tonelli for the product measure). Hence $\operatorname{Cov}(X,Y) = \mathbb{E}[XY] - \mathbb{E}[X]\mathbb{E}[Y] = 0$ and $\rho_{XY} = 0$. $\blacksquare$</p>
+                    </div>
+
+                    <div class="p-5 bg-orange-50/50 border border-orange-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-terracotta-700">4. The Converse Is False</h4>
+                        <p>Let $X \sim \mathrm{Unif}(-1,1)$ and $Y = X^2$. Then $\operatorname{Cov}(X,Y) = \mathbb{E}[X^3] - \mathbb{E}[X]\mathbb{E}[X^2] = 0 - 0 = 0$, so $X$ and $Y$ are uncorrelated, yet $Y$ is a function of $X$. Independence fails: $P(|X| &lt; \tfrac12,\ Y &lt; \tfrac14) = P(|X| &lt; \tfrac12) = \tfrac12$, whereas $P(|X| &lt; \tfrac12)\,P(Y &lt; \tfrac14) = \tfrac12 \cdot \tfrac12 = \tfrac14$. Correlation only detects <em>linear</em> dependence. Uncorrelation does imply independence in the special case of jointly normal $(X, Y)$. The built-in dataset «$Y = X^2$» of the engine shows $r = 0$ with a perfect nonlinear relation.</p>
+                    </div>
                 </div>
             </div>
         </section>
