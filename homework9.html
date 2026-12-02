@@ -161,7 +161,128 @@
             document.getElementById('btn-' + sectionId).className = "tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 bg-amber-600 text-white shadow-md";
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
+        const DATASETS = [
+            { name: 'Study hours vs exam score (positive)', hx: 'Hours', hy: 'Score', pts: [[1, 52], [2, 55], [3, 61], [4, 60], [5, 68], [6, 72], [7, 75], [8, 79], [9, 84], [10, 88]] },
+            { name: 'Temperature vs heating cost (negative)', hx: 'Temp', hy: 'Cost', pts: [[-5, 188], [0, 168], [5, 139], [10, 112], [15, 83], [20, 62], [25, 41]] },
+            { name: 'Y = X² (uncorrelated but dependent)', hx: 'X', hy: 'Y', pts: [[-3, 9], [-2, 4], [-1, 1], [0, 0], [1, 1], [2, 4], [3, 9]] }
+        ];
 
+        function fill(header, pts) {
+            document.getElementById('dataInput').value = [header, ...pts.map(p => p.join(','))].join('\n');
+            document.getElementById('hasHeader').checked = true;
+        }
+        function loadDataset(i) { const d = DATASETS[i]; fill(d.hx + ',' + d.hy, d.pts); }
+        function loadRandom() {
+            const n = 15 + Math.floor(Math.random() * 26), s = Math.random() * 6 - 3, c = Math.random() * 10 - 5, sd = 0.5 + Math.random() * 4;
+            const g = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+            fill('X,Y', Array.from({ length: n }, () => { const x = Math.random() * 10; return [x.toFixed(2), (c + s * x + sd * g()).toFixed(2)]; }));
+        }
+
+        const splitLine = l => (/[,;\t]/.test(l) ? l.split(/[,;\t]/) : l.split(/\s+/)).map(s => s.trim());
+        function parseData(text, hasHeader) {
+            const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            let names = ['X', 'Y'];
+            if (hasHeader && lines.length) { const h = splitLine(lines.shift()); if (h.length === 2 && h[0] && h[1]) names = h; }
+            const pts = []; let skipped = 0;
+            lines.forEach(l => {
+                const p = splitLine(l);
+                if (p.length === 2 && p.every(s => s !== '' && Number.isFinite(+s))) pts.push(p.map(Number)); else skipped++;
+            });
+            return { names, pts, skipped };
+        }
+
+        const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        const f = v => (Math.abs(v) < 5e-13 ? 0 : v).toFixed(6);
+        const sg = v => (v < 0 ? '−' : '+') + ' ' + f(Math.abs(v));
+        const card = (title, body, cls = '') =>
+            `<div class="p-5 bg-white border border-amber-200 rounded-2xl space-y-3 ${cls}"><h4 class="font-bold text-amber-800 text-sm">${title}</h4><div class="text-xs font-mono space-y-1.5">${body}</div></div>`;
+
+        function scatter(pts, mx, my, a, b, a2, b2, nx, ny) {
+            const W = 360, H = 250, p = 28, xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+            let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+            const dx = (x1 - x0) * 0.06 || 1, dy = (y1 - y0) * 0.06 || 1;
+            x0 -= dx; x1 += dx; y0 -= dy; y1 += dy;
+            const X = v => (p + (v - x0) / (x1 - x0) * (W - 2 * p)).toFixed(1);
+            const Y = v => (H - p - (v - y0) / (y1 - y0) * (H - 2 * p)).toFixed(1);
+            const dots = pts.map(q => `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="3.2" fill="#78716c" fill-opacity="0.8"/>`).join('');
+            return `<svg viewBox="0 0 ${W} ${H}" class="w-full max-w-xl mx-auto" style="overflow:hidden">
+                <rect x="${p}" y="${p}" width="${W - 2 * p}" height="${H - 2 * p}" fill="none" stroke="#e7d7c1"/>
+                <line x1="${X(x0)}" y1="${Y(a + b * x0)}" x2="${X(x1)}" y2="${Y(a + b * x1)}" stroke="#c2410c" stroke-width="2"/>
+                <line x1="${X(a2 + b2 * y0)}" y1="${Y(y0)}" x2="${X(a2 + b2 * y1)}" y2="${Y(y1)}" stroke="#b45309" stroke-width="2" stroke-dasharray="5 3"/>
+                ${dots}<circle cx="${X(mx)}" cy="${Y(my)}" r="4.5" fill="#d97706" stroke="#fff" stroke-width="1.5"/>
+                <text x="${p}" y="${H - 8}" font-size="9" fill="#78716c">${esc(nx)}: ${x0.toFixed(1)} → ${x1.toFixed(1)}</text>
+                <text x="${W - p}" y="12" font-size="9" fill="#78716c" text-anchor="end">${esc(ny)}: ${y0.toFixed(1)} → ${y1.toFixed(1)}</text>
+            </svg>
+            <p class="text-xs flex flex-wrap justify-center gap-3 font-semibold font-sans pt-2">
+                <span style="color:#c2410c">— Y on X</span><span style="color:#b45309">- - X on Y</span><span style="color:#d97706">● (x̄, ȳ)</span>
+            </p>`;
+        }
+
+        function calculate() {
+            const out = document.getElementById('analysisOutputContainer'), msg = document.getElementById('inputMessage');
+            const fail = t => { msg.className = 'text-xs text-center font-semibold text-terracotta-600'; msg.textContent = t; out.classList.add('hidden'); };
+            const { names, pts, skipped } = parseData(document.getElementById('dataInput').value, document.getElementById('hasHeader').checked);
+            const n = pts.length;
+            if (n < 3) return fail('Enter at least 3 valid (X, Y) pairs, one per line.');
+
+            const mx = pts.reduce((s, q) => s + q[0], 0) / n, my = pts.reduce((s, q) => s + q[1], 0) / n;
+            let Sxx = 0, Syy = 0, Sxy = 0;
+            pts.forEach(([x, y]) => { Sxx += (x - mx) ** 2; Syy += (y - my) ** 2; Sxy += (x - mx) * (y - my); });
+            if (Sxx === 0 || Syy === 0) return fail('Both variables must vary: with zero variance r and one of the lines are undefined.');
+            msg.className = 'text-xs text-center font-semibold text-stone-500';
+            msg.textContent = `${n} observations read` + (skipped ? `, ${skipped} invalid line(s) skipped` : '') + '.';
+
+            const b = Sxy / Sxx, a = my - b * mx;             
+            const b2 = Sxy / Syy, a2 = mx - b2 * my;          
+            const r = Sxy / Math.sqrt(Sxx * Syy);
+            const g = Math.sign(Sxy) * Math.sqrt(b * b2);     
+            const sx = Math.sqrt(Sxx / (n - 1)), sy = Math.sqrt(Syy / (n - 1));
+            let sse = 0; pts.forEach(([x, y]) => { sse += (y - a - b * x) ** 2; });
+            const R2 = 1 - sse / Syy;
+            const ok = Math.abs(r - g) < 1e-9 && Math.abs(r * r - b * b2) < 1e-9;
+            const [nx, ny] = names.map(esc);
+            const abs = Math.abs(r), strength = abs < 0.1 ? 'negligible' : abs < 0.3 ? 'weak' : abs < 0.5 ? 'moderate' : abs < 0.8 ? 'strong' : 'very strong';
+
+            const cards = [
+                card('Descriptive Statistics', `
+                    <p><strong>n:</strong> ${n}</p>
+                    <p><strong>Means:</strong> x̄ = ${f(mx)}, ȳ = ${f(my)}</p>
+                    <p><strong>Std. deviations:</strong> s<sub>x</sub> = ${f(sx)}, s<sub>y</sub> = ${f(sy)}</p>
+                    <p><strong>Covariance $s_{xy}$:</strong> ${f(Sxy / (n - 1))}</p>
+                    <p><strong>Correlation $r$:</strong> ${f(r)} (${strength}${r === 0 ? '' : r > 0 ? ', positive' : ', negative'})</p>`),
+                card(`Regression of ${ny} on ${nx}: $\\hat{y} = a + b\\,x$`, `
+                    <p><strong>b</strong> = S<sub>xy</sub>/S<sub>xx</sub> = ${f(b)}</p>
+                    <p><strong>a</strong> = ȳ − b·x̄ = ${f(a)}</p>
+                    <p><strong>Line:</strong> ŷ = ${f(a)} ${sg(b)}·x</p>
+                    <p><strong>SSE:</strong> ${f(sse)} · <strong>R²</strong> = ${f(R2)}</p>`),
+                card(`Regression of ${nx} on ${ny}: $\\hat{x} = a' + b'\\,y$`, `
+                    <p><strong>b′</strong> = S<sub>xy</sub>/S<sub>yy</sub> = ${f(b2)}</p>
+                    <p><strong>a′</strong> = x̄ − b′·ȳ = ${f(a2)}</p>
+                    <p><strong>Line:</strong> x̂ = ${f(a2)} ${sg(b2)}·y</p>
+                    <p><strong>Slope in the (x, y) plane:</strong> ${b2 === 0 ? 'vertical line x = x̄' : f(1 / b2)}</p>`),
+                card('Verification: $r$ and the Geometric Mean of $b$, $b\'$', `
+                    <p><strong>b · b′</strong> = ${f(b * b2)}</p>
+                    <p><strong>r²</strong> = ${f(r * r)} · <strong>R²</strong> = ${f(R2)}</p>
+                    <p><strong>sgn(S<sub>xy</sub>)·√(b·b′)</strong> = ${f(g)}</p>
+                    <p><strong>r</strong> = ${f(r)} · |r − √(b·b′)| = ${Math.abs(r - g).toExponential(2)}</p>
+                    <p class="${ok ? 'text-amber-700' : 'text-terracotta-700'} font-bold">${ok ? '✔ Verified: r equals the (signed) geometric mean of the two regression coefficients.' : '✘ Mismatch beyond numerical tolerance.'}</p>`),
+                card('Scatter Plot with Both Regression Lines', scatter(pts, mx, my, a, b, a2, b2, names[0], names[1]), 'md:col-span-2'),
+                card('Interpretation', `<p class="font-sans text-xs sm:text-sm leading-relaxed text-stone-700">
+                    The correlation $r = ${f(r)}$ indicates a <strong>${strength}</strong> ${r === 0 ? '' : r > 0 ? 'positive' : 'negative'} linear association between ${nx} and ${ny}. Each unit increase in ${nx} changes the predicted ${ny} by $b = ${f(b)}$, and the line explains $R^2 = ${(R2 * 100).toFixed(1)}\\%$ of the variability of ${ny}. The two regression lines cross at $(\\bar{x}, \\bar{y})$ and ${abs > 0.99 ? 'almost coincide, since $|r|$ is close to 1' : abs < 0.1 ? 'are nearly perpendicular (one almost horizontal, one almost vertical), since $r \\approx 0$' : 'form an angle that shrinks as $|r|$ approaches 1'}.
+                    ${abs < 0.1 ? '<br><strong>Careful:</strong> $r \\approx 0$ means no <em>linear</em> association; it does not imply independence (see the $Y = X^2$ dataset and Section 3). ' : ''}
+                    <br>Independence would imply $r$ close to 0 (up to sampling noise), but not the converse. A strong correlation shows association, not that ${nx} causes ${ny}.</p>`, 'md:col-span-2')
+            ];
+
+            document.getElementById('analysisGrid').innerHTML = cards.join('');
+            out.classList.remove('hidden');
+            if (window.MathJax && window.MathJax.typesetPromise) MathJax.typesetPromise([out]);
+        }
+
+        window.onload = function () {
+            document.getElementById('datasetSelect').innerHTML = DATASETS.map((d, i) => `<option value="${i}">${d.name}</option>`).join('');
+            loadDataset(0);
+            calculate();
+        };
     </script>
 </body>
 </html>
