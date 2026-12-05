@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homework — Poisson Process, Quadratic Regression & Cauchy–Schwarz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        warm: { bg: '#fcf8f2', card: '#ffffff', border: '#e7d7c1', accent: '#b45309', terracotta: '#c2410c', amber: '#d97706', muted: '#78716c' },
+                        terracotta: { 500: '#ea580c', 600: '#c2410c', 700: '#9a3412' }
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] } };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body { background-color: #fcf8f2; color: #292524; }
+        .warm-glow { box-shadow: 0 10px 30px rgba(180, 83, 9, 0.08); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #fcf8f2; }
+        ::-webkit-scrollbar-thumb { background: #d7ccc8; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #bcaaa4; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-amber-500 selection:text-white">
+
+    <header class="border-b border-amber-200 bg-white/90 backdrop-blur-xl sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-xl font-bold bg-gradient-to-r from-amber-700 via-terracotta-600 to-orange-700 bg-clip-text text-transparent">
+                    Poisson Process, Quadratic Regression &amp; Cauchy–Schwarz
+                </h1>
+                <p class="text-xs text-stone-500 mt-0.5">Exponential &amp; Gamma Laws, Parabolic $R^2$ vs $r^2$, Cauchy–Schwarz &amp; Hölder Inequalities</p>
+            </div>
+            <nav class="flex flex-wrap justify-center gap-1.5 bg-amber-100/70 p-1.5 rounded-2xl border border-amber-200">
+                <button onclick="switchTab('section1')" id="btn-section1" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 bg-amber-600 text-white shadow-md">Ex. 1 · Poisson Process</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8">
+        <section id="section1" class="tab-content space-y-8">
+            <div class="bg-white border border-amber-200 rounded-3xl p-6 sm:p-8 warm-glow shadow-sm max-w-5xl mx-auto space-y-6">
+                <h3 class="text-xl font-bold text-amber-900 text-center">Exercise 1 — Poisson Process: Theory and Proofs</h3>
+                <div class="space-y-4 text-stone-700 text-xs sm:text-sm leading-relaxed">
+                    <div class="p-5 bg-amber-50/50 border border-amber-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-amber-800 text-sm">1. Definition and Simulation Scheme</h4>
+                        <p>A Poisson process of rate $\lambda > 0$ is a counting process $N(t)$ with $N(0) = 0$, independent increments, and $N(t) - N(s) \sim \mathrm{Poisson}(\lambda (t - s))$ for $s &lt; t$. Equivalently, the interarrival times $T_1, T_2, \dots$ are i.i.d. $\mathrm{Exp}(\lambda)$ and the arrival times $S_n = T_1 + \dots + T_n$ follow the Gamma (Erlang) law $f_{S_n}(t) = \dfrac{\lambda^n t^{n-1} e^{-\lambda t}}{(n-1)!}$, with $\mathbb{E}[S_n] = n/\lambda$ and $\operatorname{Var}(S_n) = n/\lambda^2$.</p>
+                        <p><strong>Simulation.</strong> Draw $U_i \sim \mathrm{Unif}(0,1)$ and set $T_i = -\ln(1 - U_i)/\lambda$ (inverse transform): $P(T_i > t) = P(1 - U_i &lt; e^{-\lambda t}) = e^{-\lambda t}$. Arrival times are the cumulative sums.</p>
+                    </div>
+                    <div class="p-5 bg-orange-50/50 border border-orange-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-terracotta-700">2. Theorem 1: Interarrival Times Are i.i.d. $\mathrm{Exp}(\lambda)$</h4>
+                        <p><strong>Proof.</strong> The first arrival occurs after $t$ iff there is no event in $[0,t]$: $P(T_1 > t) = P(N(t) = 0) = e^{-\lambda t}$, so $T_1 \sim \mathrm{Exp}(\lambda)$. For $T_{n+1}$, $S_n$ is a stopping time and, by independent and stationary increments (strong Markov property), $N(S_n + \cdot) - N(S_n)$ is again a Poisson process of rate $\lambda$, independent of $T_1, \dots, T_n$. Hence
+                        $$ P(T_{n+1} > t \mid T_1, \dots, T_n) = P\big(N(S_n + t) - N(S_n) = 0 \mid T_1, \dots, T_n\big) = e^{-\lambda t}, $$
+                        which does not depend on the conditioning: $T_{n+1} \sim \mathrm{Exp}(\lambda)$ and is independent of $T_1, \dots, T_n$. By induction the $T_i$ are i.i.d. $\mathrm{Exp}(\lambda)$. $\blacksquare$</p>
+                    </div>
+                    <div class="p-5 bg-amber-50/60 border border-amber-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-amber-800 text-sm">3. Theorem 2: $S_n \sim \mathrm{Gamma}(n, \lambda)$, and $N(t) \sim \mathrm{Poisson}(\lambda t)$</h4>
+                        <p><strong>Proof.</strong> The $n$-th arrival occurs by time $t$ iff at least $n$ events happened: $\{S_n \le t\} = \{N(t) \ge n\}$. So $F_{S_n}(t) = \sum_{k \ge n} e^{-\lambda t} (\lambda t)^k / k!$. Differentiating term by term,
+                        $$ f_{S_n}(t) = \sum_{k \ge n} \lambda e^{-\lambda t}\left[\frac{(\lambda t)^{k-1}}{(k-1)!} - \frac{(\lambda t)^k}{k!}\right] = \frac{\lambda e^{-\lambda t} (\lambda t)^{n-1}}{(n-1)!}, $$
+                        because the sum telescopes. This is the Gamma$(n, \lambda)$ density, also the $n$-fold convolution of $\mathrm{Exp}(\lambda)$ (consistent with Theorem 1). Conversely, for the constructed process $P(N(t) = n) = P(S_n \le t) - P(S_{n+1} \le t) = e^{-\lambda t} (\lambda t)^n / n!$. $\blacksquare$</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white border border-amber-200 rounded-3xl p-6 sm:p-8 warm-glow shadow-sm max-w-5xl mx-auto space-y-6">
+                <h3 class="text-xl font-bold text-amber-900 text-center">Poisson Process Simulator: Empirical vs Theoretical Distributions</h3>
+                <div class="bg-amber-50/60 border border-amber-200 p-6 rounded-2xl space-y-4">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs font-semibold text-stone-700">
+                        <label class="space-y-1 block">Rate $\lambda$ <input type="number" id="lam" value="2" min="0.1" step="0.1" class="w-full p-2 bg-white border border-amber-300 rounded-xl font-mono font-normal"></label>
+                        <label class="space-y-1 block">Arrival index $k$ <input type="number" id="kth" value="5" min="1" max="30" class="w-full p-2 bg-white border border-amber-300 rounded-xl font-mono font-normal"></label>
+                        <label class="space-y-1 block">Window $T$ <input type="number" id="win" value="5" min="0.5" step="0.5" class="w-full p-2 bg-white border border-amber-300 rounded-xl font-mono font-normal"></label>
+                        <label class="space-y-1 block">Replications <input type="number" id="reps" value="5000" min="200" max="20000" class="w-full p-2 bg-white border border-amber-300 rounded-xl font-mono font-normal"></label>
+                    </div>
+                    <p class="text-xs text-stone-600 text-center">Each replication simulates a path; the first $k$ interarrival times are pooled, $S_k$ is recorded, and $N(T)$ counts the events in $[0, T]$. Kolmogorov–Smirnov tests are run at the 5% level, so a correct simulation is rejected in about 5% of runs.</p>
+                    <div class="flex justify-center">
+                        <button onclick="runPoisson()" class="px-8 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-terracotta-600 hover:from-amber-500 hover:to-terracotta-500 text-white font-bold text-xs shadow-md transition-all">Simulate Poisson Process</button>
+                    </div>
+                </div>
+                <div id="poissonGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            </div>
+        </section>
+    </main>
+    <script>
+        const $ = id => document.getElementById(id);
+        const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        const f = (v, d = 4) => (Math.abs(v) < 5e-13 ? 0 : v).toFixed(d);
+        const card = (title, body, cls = '') =>
+            `<div class="p-5 bg-white border border-amber-200 rounded-2xl space-y-3 ${cls}"><h4 class="font-bold text-amber-800 text-sm">${title}</h4><div class="text-xs font-mono space-y-1.5">${body}</div></div>`;
+        const typeset = el => { if (window.MathJax && window.MathJax.typesetPromise) MathJax.typesetPromise([el]); };
+
+        function switchTab(sectionId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            $(sectionId).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 text-stone-700 hover:text-amber-900 hover:bg-amber-200/50";
+            });
+            $('btn-' + sectionId).className = "tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 bg-amber-600 text-white shadow-md";
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
