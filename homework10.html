@@ -44,6 +44,8 @@
             </div>
             <nav class="flex flex-wrap justify-center gap-1.5 bg-amber-100/70 p-1.5 rounded-2xl border border-amber-200">
                 <button onclick="switchTab('section1')" id="btn-section1" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 bg-amber-600 text-white shadow-md">Ex. 1 · Poisson Process</button>
+                <button onclick="switchTab('section2')" id="btn-section2" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 text-stone-700 hover:text-amber-900 hover:bg-amber-200/50">Ex. 2 · Parabola &amp; $R^2$</button>
+
             </nav>
         </div>
     </header>
@@ -88,6 +90,55 @@
                     </div>
                 </div>
                 <div id="poissonGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            </div>
+        </section>
+        <section id="section2" class="tab-content hidden space-y-8">
+            <div class="bg-white border border-amber-200 rounded-3xl p-6 sm:p-8 warm-glow shadow-sm max-w-5xl mx-auto space-y-6">
+                <h3 class="text-xl font-bold text-amber-900 text-center">Exercise 2 — Parabolic Regression and the Coefficient of Determination</h3>
+                <div class="space-y-4 text-stone-700 text-xs sm:text-sm leading-relaxed">
+                    <div class="p-5 bg-amber-50/50 border border-amber-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-amber-800 text-sm">1. Quadratic Least Squares</h4>
+                        <p>Fit $\hat{y} = a + b\,x + c\,x^2$ by minimizing $S(a,b,c) = \sum (y_i - a - b x_i - c x_i^2)^2$. With design matrix $X$ (columns $1, x, x^2$) the normal equations $X^\top X\,\beta = X^\top y$ read</p>
+                        $$ \begin{pmatrix} n & \sum x & \sum x^2 \\ \sum x & \sum x^2 & \sum x^3 \\ \sum x^2 & \sum x^3 & \sum x^4 \end{pmatrix}\begin{pmatrix} a \\ b \\ c \end{pmatrix} = \begin{pmatrix} \sum y \\ \sum xy \\ \sum x^2 y \end{pmatrix} $$
+                        <p>The solution is unique iff there are at least 3 distinct values of $x_i$ ($X^\top X$ is then positive definite, a Vandermonde argument). The engine solves this system numerically.</p>
+                    </div>
+                    <div class="p-5 bg-orange-50/50 border border-orange-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-terracotta-700">2. $R^2$: What Changes with Respect to the Linear Case</h4>
+                        <p>$R^2 = 1 - \mathrm{SSE}/\mathrm{SST}$, with $\mathrm{SSE} = \sum (y_i - \hat{y}_i)^2$ and $\mathrm{SST} = \sum (y_i - \bar{y})^2$.</p>
+                        <ul class="list-disc list-inside space-y-1.5 pl-2">
+                            <li><strong>Decomposition.</strong> The residuals $e = y - \hat{y}$ are orthogonal to the column space of $X$, which contains the constant vector and $\hat{y}$: $\sum e_i = 0$, $\sum e_i \hat{y}_i = 0$. Hence $\mathrm{SST} = \mathrm{SSR} + \mathrm{SSE}$ with $\mathrm{SSR} = \sum (\hat{y}_i - \bar{y})^2$, and $R^2 = \mathrm{SSR}/\mathrm{SST} \in [0, 1]$. (This needs an intercept and a model linear in the parameters.)</li>
+                            <li><strong>$R^2$ is a squared correlation, but of $y$ and $\hat{y}$.</strong> $\sum (y_i - \bar{y})(\hat{y}_i - \bar{y}) = \mathrm{SSR} + \sum e_i(\hat{y}_i - \bar{y}) = \mathrm{SSR}$, so $\operatorname{corr}(y, \hat{y})^2 = \dfrac{\mathrm{SSR}^2}{\mathrm{SST}\cdot\mathrm{SSR}} = R^2$.</li>
+                            <li><strong>Linear case.</strong> $\hat{y} = a + bx$ is affine in $x$, so $|\operatorname{corr}(y, \hat{y})| = |r_{xy}|$ and $R^2 = r^2$. For the parabola $\hat{y}$ is not affine in $x$, so $R^2_{\text{quad}} = \operatorname{corr}(y,\hat{y})^2$ is in general <em>not</em> $r_{xy}^2$.</li>
+                            <li><strong>Monotonicity.</strong> The line is the case $c = 0$ of the parabola, so $\mathrm{SSE}_{\text{quad}} \le \mathrm{SSE}_{\text{lin}}$ and $R^2_{\text{quad}} \ge r^2$ always. Since $R^2$ cannot decrease when a term is added, compare models with $R^2_{\text{adj}} = 1 - \dfrac{\mathrm{SSE}/(n - p)}{\mathrm{SST}/(n - 1)}$, with $p = 2$ (line) or $p = 3$ (parabola).</li>
+                        </ul>
+                    </div>
+                    <div class="p-5 bg-amber-50/60 border border-amber-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-amber-800 text-sm">3. When Does $R^2_{\text{quad}} = r^2$?</h4>
+                        <p><strong>Claim.</strong> $R^2_{\text{quad}} = r^2$ if and only if the fitted quadratic coefficient is $\hat{c} = 0$.</p>
+                        <p><strong>Proof.</strong> Equality means $\mathrm{SSE}_{\text{quad}} = \mathrm{SSE}_{\text{lin}}$. The least-squares minimizer is unique, so this holds iff the linear solution $(a_{\text{lin}}, b_{\text{lin}}, 0)$ also minimizes the quadratic problem, i.e. iff it is the quadratic solution, i.e. $\hat{c} = 0$. $\blacksquare$</p>
+                        <p>In terms of the data (Frisch–Waugh–Lovell): let $w$ be the residual of regressing $x^2$ on $(1, x)$; then $\hat{c} = \sum w_i y_i / \sum w_i^2$, so $\hat{c} = 0$ iff $y$ is uncorrelated with the part of $x^2$ that $x$ does not explain linearly. This happens for exactly linear data, but also when the $x_i$ are symmetric about their mean and $y$ is odd around it (e.g. $y = x^3$): the relation is nonlinear and yet $R^2_{\text{quad}} = r^2$. Conversely, for $y = x^2$ on symmetric $x$ one has $r = 0$ and $R^2_{\text{quad}} = 1$.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white border border-amber-200 rounded-3xl p-6 sm:p-8 warm-glow shadow-sm max-w-5xl mx-auto space-y-6">
+                <h3 class="text-xl font-bold text-amber-900 text-center">Line vs Parabola Engine</h3>
+                <div class="bg-amber-50/60 border border-amber-200 p-6 rounded-2xl space-y-4">
+                    <h4 class="font-bold text-amber-800 text-sm text-center">Bivariate Dataset Input $(X, Y)$</h4>
+                    <textarea id="dataInput" rows="7" spellcheck="false" class="w-full p-2 bg-white border border-amber-300 rounded font-mono text-xs"></textarea>
+                    <div class="flex flex-wrap justify-center items-center gap-4 text-xs text-stone-700">
+                        <label class="flex items-center gap-1.5"><input type="checkbox" id="hasHeader" checked> First line is a header</label>
+                        <label class="flex items-center gap-1.5">Built-in dataset:
+                            <select id="datasetSelect" onchange="loadDataset(+this.value); runFit()" class="p-1 bg-white border border-amber-300 rounded text-xs"></select>
+                        </label>
+                        <button onclick="loadRandom(); runFit()" class="px-4 py-1.5 rounded-xl border border-amber-300 bg-white hover:bg-amber-100 font-semibold text-amber-800">Random dataset</button>
+                    </div>
+                    <p id="inputMessage" class="text-xs text-center font-semibold"></p>
+                    <div class="flex justify-center">
+                        <button onclick="runFit()" class="px-8 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-terracotta-600 hover:from-amber-500 hover:to-terracotta-500 text-white font-bold text-xs shadow-md transition-all">Fit Line and Parabola</button>
+                    </div>
+                </div>
+                <div id="fitGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6 hidden"></div>
             </div>
         </section>
     </main>
