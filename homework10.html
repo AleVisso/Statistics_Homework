@@ -45,12 +45,13 @@
             <nav class="flex flex-wrap justify-center gap-1.5 bg-amber-100/70 p-1.5 rounded-2xl border border-amber-200">
                 <button onclick="switchTab('section1')" id="btn-section1" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 bg-amber-600 text-white shadow-md">Ex. 1 · Poisson Process</button>
                 <button onclick="switchTab('section2')" id="btn-section2" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 text-stone-700 hover:text-amber-900 hover:bg-amber-200/50">Ex. 2 · Parabola &amp; $R^2$</button>
-
+                <button onclick="switchTab('section3')" id="btn-section3" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 text-stone-700 hover:text-amber-900 hover:bg-amber-200/50">1.B · Cauchy–Schwarz &amp; Hölder</button>
             </nav>
         </div>
     </header>
 
     <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8">
+
         <section id="section1" class="tab-content space-y-8">
             <div class="bg-white border border-amber-200 rounded-3xl p-6 sm:p-8 warm-glow shadow-sm max-w-5xl mx-auto space-y-6">
                 <h3 class="text-xl font-bold text-amber-900 text-center">Exercise 1 — Poisson Process: Theory and Proofs</h3>
@@ -92,6 +93,7 @@
                 <div id="poissonGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
             </div>
         </section>
+
         <section id="section2" class="tab-content hidden space-y-8">
             <div class="bg-white border border-amber-200 rounded-3xl p-6 sm:p-8 warm-glow shadow-sm max-w-5xl mx-auto space-y-6">
                 <h3 class="text-xl font-bold text-amber-900 text-center">Exercise 2 — Parabolic Regression and the Coefficient of Determination</h3>
@@ -141,7 +143,41 @@
                 <div id="fitGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6 hidden"></div>
             </div>
         </section>
+
+        <section id="section3" class="tab-content hidden space-y-8">
+            <div class="bg-white border border-amber-200 rounded-3xl p-6 sm:p-8 warm-glow shadow-sm max-w-5xl mx-auto space-y-6">
+                <h3 class="text-xl font-bold text-amber-900 text-center">Exercise 1.B — Cauchy–Schwarz and Hölder Inequalities</h3>
+                <div class="space-y-4 text-stone-700 text-xs sm:text-sm leading-relaxed">
+                    <div class="p-5 bg-amber-50/50 border border-amber-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-amber-800 text-sm">1. Cauchy–Schwarz: $|x \cdot y| \le \|x\|\,\|y\|$</h4>
+                        <p><strong>Proof.</strong> If $y = 0$ both sides are $0$. Otherwise, for every $t \in \mathbb{R}$,</p>
+                        $$ 0 \le \|x - t\,y\|^2 = \|x\|^2 - 2t\,(x \cdot y) + t^2 \|y\|^2. $$
+                        <p>Choosing $t = (x \cdot y)/\|y\|^2$ gives $0 \le \|x\|^2 - (x \cdot y)^2/\|y\|^2$, i.e. $(x \cdot y)^2 \le \|x\|^2\|y\|^2$. Equality holds iff $x = t\,y$, i.e. iff $x$ and $y$ are parallel. The same proof works in any inner-product space (with $t = \langle x, y\rangle / \|y\|^2$), in particular in $L^2$ with $\langle X, Y\rangle = \mathbb{E}[XY]$. $\blacksquare$</p>
+                        <p><strong>Second proof (Lagrange identity).</strong> $\Big(\sum x_i^2\Big)\Big(\sum y_i^2\Big) - \Big(\sum x_i y_i\Big)^2 = \sum_{i &lt; j} (x_i y_j - x_j y_i)^2 \ge 0$.</p>
+                    </div>
+                    <div class="p-5 bg-orange-50/50 border border-orange-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-terracotta-700">2. Why It Normalizes $r$</h4>
+                        <p>Apply the inequality to the centered vectors $u_i = x_i - \bar{x}$, $v_i = y_i - \bar{y}$: $|S_{xy}| = |u \cdot v| \le \|u\|\|v\| = \sqrt{S_{xx} S_{yy}}$, hence $|r| = |S_{xy}|/\sqrt{S_{xx}S_{yy}} \le 1$, with $|r| = 1$ iff $v = \lambda u$, i.e. iff the points lie exactly on a line. For random variables, $|\operatorname{Cov}(X, Y)| = |\mathbb{E}[(X - \mu_X)(Y - \mu_Y)]| \le \sigma_X\sigma_Y$, so $|\rho_{XY}| \le 1$.</p>
+                    </div>
+                    <div class="p-5 bg-amber-50/60 border border-amber-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-amber-800 text-sm">3. Hölder's Inequality (generalization)</h4>
+                        <p>Let $p, q > 1$ with $\frac{1}{p} + \frac{1}{q} = 1$. Then</p>
+                        $$ \sum_{i=1}^n |x_i y_i| \le \Big(\sum |x_i|^p\Big)^{1/p} \Big(\sum |y_i|^q\Big)^{1/q}. $$
+                        <p><strong>Step 1: Young's inequality.</strong> For $a, b \ge 0$, $ab \le \frac{a^p}{p} + \frac{b^q}{q}$. It is trivial if $a$ or $b$ is $0$; otherwise, by concavity of $\ln$ with weights $\frac{1}{p}, \frac{1}{q}$: $\ln\!\big(\frac{a^p}{p} + \frac{b^q}{q}\big) \ge \frac{1}{p}\ln a^p + \frac{1}{q}\ln b^q = \ln(ab)$.</p>
+                        <p><strong>Step 2.</strong> Let $A = \|x\|_p$ and $B = \|y\|_q$ (if either is $0$ the claim is trivial). Put $a_i = |x_i|/A$ and $b_i = |y_i|/B$. By Young,
+                        $$ \frac{1}{AB}\sum |x_i y_i| = \sum a_i b_i \le \frac{1}{p}\sum a_i^p + \frac{1}{q}\sum b_i^q = \frac{1}{p} + \frac{1}{q} = 1. \qquad \blacksquare $$</p>
+                        <p>Equality holds iff $|x_i|^p$ and $|y_i|^q$ are proportional. For $p = q = 2$ one recovers Cauchy–Schwarz. The same proof gives $\int |fg|\,d\mu \le \|f\|_p \|g\|_q$ and, for expectations, $\mathbb{E}|XY| \le (\mathbb{E}|X|^p)^{1/p} (\mathbb{E}|Y|^q)^{1/q}$.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
+
+    <footer class="border-t border-amber-200 bg-white/40 py-6 mt-12 text-center text-xs text-stone-500">
+        <p>Poisson Process, Quadratic Regression &amp; Cauchy–Schwarz | Academic Deliverable</p>
+    </footer>
+
     <script>
         const $ = id => document.getElementById(id);
         const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -159,6 +195,153 @@
             $('btn-' + sectionId).className = "tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 bg-amber-600 text-white shadow-md";
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
+
+        function chart(bars, pts, dots, xmin, xmax) {
+            const W = 340, H = 190, p = 24, ymax = Math.max(...bars.map(b => b[2]), ...pts.map(q => q[1])) * 1.08 || 1;
+            const X = v => p + (v - xmin) / (xmax - xmin) * (W - 2 * p), Y = v => H - p - v / ymax * (H - 2 * p);
+            let s = `<svg viewBox="0 0 ${W} ${H}" class="w-full max-w-md mx-auto"><line x1="${p}" y1="${H - p}" x2="${W - p}" y2="${H - p}" stroke="#d7ccc8"/>`;
+            bars.forEach(([a, b, h]) => { s += `<rect x="${X(a).toFixed(1)}" y="${Y(h).toFixed(1)}" width="${Math.max(1, X(b) - X(a) - 1).toFixed(1)}" height="${(H - p - Y(h)).toFixed(1)}" fill="#d97706" fill-opacity="0.45"/>`; });
+            s += dots ? pts.map(q => `<circle cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="3" fill="#c2410c"/>`).join('')
+                : `<polyline fill="none" stroke="#c2410c" stroke-width="2" points="${pts.map(q => X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1)).join(' ')}"/>`;
+            return s + `<text x="${p}" y="${H - 8}" font-size="9" fill="#78716c">${xmin.toFixed(1)}</text><text x="${W - p}" y="${H - 8}" font-size="9" fill="#78716c" text-anchor="end">${xmax.toFixed(1)}</text></svg>
+                <p class="text-xs font-sans font-semibold text-center"><span style="color:#d97706">▮ empirical</span> &nbsp; <span style="color:#c2410c">${dots ? '● theoretical pmf' : '— theoretical density'}</span></p>`;
+        }
+
+        const mv = a => { const n = a.length, m = a.reduce((s, v) => s + v, 0) / n; return [m, a.reduce((s, v) => s + (v - m) ** 2, 0) / (n - 1)]; };
+        const ksD = (a, F) => { const s = [...a].sort((x, y) => x - y), n = s.length; let d = 0; s.forEach((x, i) => { const q = F(x); d = Math.max(d, (i + 1) / n - q, q - i / n); }); return d; };
+        const erlC = (k, l) => x => { const z = l * x; let t = 1, s = 1; for (let j = 1; j < k; j++) { t *= z / j; s += t; } return 1 - Math.exp(-z) * s; };
+        const erlP = (k, l) => { let lf = 0; for (let j = 2; j < k; j++) lf += Math.log(j); return x => x <= 0 ? 0 : Math.exp(k * Math.log(l) + (k - 1) * Math.log(x) - l * x - lf); };
+        const verdict = (D, n, name) => { const c = 1.36 / Math.sqrt(n); return `<p><strong>KS distance:</strong> D = ${f(D)} (5% critical ${f(c)}) → ${D < c ? `<span class="text-amber-700 font-bold">consistent with ${name}</span>` : '<span class="text-terracotta-700 font-bold">rejected at 5%</span>'}</p>`; };
+        function hist(a, xmax, nb, pdf) {
+            const w = xmax / nb, c = Array(nb).fill(0);
+            a.forEach(v => { const i = Math.floor(v / w); if (i >= 0 && i < nb) c[i]++; });
+            return chart(c.map((h, i) => [i * w, (i + 1) * w, h / (a.length * w)]), Array.from({ length: 81 }, (_, i) => [xmax * i / 80, pdf(xmax * i / 80)]), false, 0, xmax);
+        }
+
+        function runPoisson() {
+            const lam = Math.max(0.1, +$('lam').value || 2), k = Math.min(30, Math.max(1, Math.round(+$('kth').value || 5)));
+            const T = Math.min(500 / lam, Math.max(0.5, +$('win').value || 5)), R = Math.min(20000, Math.max(200, Math.round(+$('reps').value || 5000)));
+            const inter = [], Sk = [], N = [];
+            for (let r = 0; r < R; r++) {
+                let S = 0, i = 0, c = 0;
+                for (;;) {
+                    const t = -Math.log(1 - Math.random()) / lam; i++; S += t;
+                    if (i <= k) { inter.push(t); if (i === k) Sk.push(S); }
+                    if (S <= T) c++; else if (i >= k) break;
+                }
+                N.push(c);
+            }
+            const [m1, v1] = mv(inter), [m2, v2] = mv(Sk), [m3, v3] = mv(N);
+            const mu = lam * T, kmax = Math.ceil(mu + 4 * Math.sqrt(mu) + 3), top = Math.max(kmax, ...N);
+            const cnt = Array(top + 1).fill(0); N.forEach(v => cnt[v]++);
+            const pm = [Math.exp(-mu)]; for (let j = 1; j <= top; j++) pm.push(pm[j - 1] * mu / j);
+            let tv = 0; for (let j = 0; j <= top; j++) tv += Math.abs(cnt[j] / R - pm[j]); tv /= 2;
+            const xmaxS = (k + 4 * Math.sqrt(k) + 2) / lam;
+            const bars = [], pts = [];
+            for (let j = 0; j <= kmax; j++) { bars.push([j - 0.5, j + 0.5, cnt[j] / R]); pts.push([j, pm[j]]); }
+
+            $('poissonGrid').innerHTML = [
+                card('Interarrival Times $T_i$ vs $\\mathrm{Exp}(\\lambda)$',
+                    `<p><strong>Sample size:</strong> ${inter.length}</p><p><strong>Mean:</strong> ${f(m1)} (theory $1/\\lambda = ${f(1 / lam)}$)</p><p><strong>Variance:</strong> ${f(v1)} (theory $1/\\lambda^2 = ${f(1 / lam ** 2)}$)</p>` +
+                    verdict(ksD(inter, x => 1 - Math.exp(-lam * x)), inter.length, 'Exp(λ)') + hist(inter, 4 / lam, 20, x => lam * Math.exp(-lam * x))),
+                card(`Arrival Time $S_{${k}}$ vs $\\mathrm{Gamma}(${k}, \\lambda)$`,
+                    `<p><strong>Sample size:</strong> ${Sk.length}</p><p><strong>Mean:</strong> ${f(m2)} (theory $k/\\lambda = ${f(k / lam)}$)</p><p><strong>Variance:</strong> ${f(v2)} (theory $k/\\lambda^2 = ${f(k / lam ** 2)}$)</p>` +
+                    verdict(ksD(Sk, erlC(k, lam)), Sk.length, `Gamma(${k}, λ)`) + hist(Sk, xmaxS, 24, erlP(k, lam))),
+                card('Counts $N(T)$ vs $\\mathrm{Poisson}(\\lambda T)$',
+                    `<p><strong>Mean:</strong> ${f(m3)} (theory $\\lambda T = ${f(mu)}$)</p><p><strong>Variance:</strong> ${f(v3)} (theory $\\lambda T$; index of dispersion ${f(v3 / m3)}, target 1)</p><p><strong>Total variation distance</strong> from the Poisson pmf: ${f(tv)}</p>` +
+                    chart(bars, pts, true, -0.5, kmax + 0.5), 'md:col-span-2')
+            ].join('');
+            typeset($('poissonGrid'));
+        }
+
+        const DATASETS = [
+            { name: 'U-shape with noise (parabola fits best)', pts: [[-4, 7.3], [-3, 3.6], [-2, 1.1], [-1, -0.4], [0, -1.2], [1, -0.3], [2, 1.2], [3, 3.4], [4, 7.1]] },
+            { name: 'Diminishing returns (concave)', pts: [[1, 12], [2, 21], [3, 28], [4, 33], [5, 37], [6, 40], [7, 41], [8, 42], [9, 41], [10, 39]] },
+            { name: 'Almost linear', pts: [[1, 2.1], [2, 4.2], [3, 5.8], [4, 8.1], [5, 10.2], [6, 11.9], [7, 14.1], [8, 16], [9, 18.2], [10, 19.9]] },
+            { name: 'Y = X³ on symmetric X (c = 0, R² = r²)', pts: [[-3, -27], [-2, -8], [-1, -1], [0, 0], [1, 1], [2, 8], [3, 27]] },
+            { name: 'Y = X² on symmetric X (r = 0, R² = 1)', pts: [[-3, 9], [-2, 4], [-1, 1], [0, 0], [1, 1], [2, 4], [3, 9]] }
+        ];
+        function fill(pts) { $('dataInput').value = ['X,Y', ...pts.map(p => p.join(','))].join('\n'); $('hasHeader').checked = true; }
+        function loadDataset(i) { fill(DATASETS[i].pts); }
+        function loadRandom() {
+            const n = 12 + Math.floor(Math.random() * 20), c0 = Math.random() * 6 - 3, c1 = Math.random() * 4 - 2, c2 = Math.random() * 2 - 1, sd = 0.3 + Math.random() * 3;
+            const g = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+            fill(Array.from({ length: n }, () => { const x = Math.random() * 10 - 5; return [x.toFixed(2), (c0 + c1 * x + c2 * x * x + sd * g()).toFixed(2)]; }));
+        }
+        const splitLine = l => (/[,;\t]/.test(l) ? l.split(/[,;\t]/) : l.split(/\s+/)).map(s => s.trim());
+        function parseData(text, hasHeader) {
+            const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (hasHeader && lines.length) lines.shift();
+            const pts = []; let skipped = 0;
+            lines.forEach(l => { const p = splitLine(l); if (p.length === 2 && p.every(s => s !== '' && Number.isFinite(+s))) pts.push(p.map(Number)); else skipped++; });
+            return { pts, skipped };
+        }
+        function solve(A, b) {
+            const n = b.length, sc = Math.max(...A.flat().map(Math.abs));
+            for (let i = 0; i < n; i++) {
+                let m = i; for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r;
+                [A[i], A[m]] = [A[m], A[i]]; [b[i], b[m]] = [b[m], b[i]];
+                if (Math.abs(A[i][i]) < 1e-12 * sc) return null;
+                for (let r = i + 1; r < n; r++) { const q = A[r][i] / A[i][i]; for (let c = i; c < n; c++) A[r][c] -= q * A[i][c]; b[r] -= q * b[i]; }
+            }
+            const x = Array(n);
+            for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let c = i + 1; c < n; c++) s -= A[i][c] * x[c]; x[i] = s / A[i][i]; }
+            return x;
+        }
+        const corr2 = (u, v) => { const mu = u.reduce((s, a) => s + a, 0) / u.length, mw = v.reduce((s, a) => s + a, 0) / v.length; let sxy = 0, sxx = 0, syy = 0; u.forEach((a, i) => { sxy += (a - mu) * (v[i] - mw); sxx += (a - mu) ** 2; syy += (v[i] - mw) ** 2; }); return sxx * syy === 0 ? NaN : sxy * sxy / (sxx * syy); };
+
+        function scatter(pts, curves) {
+            const W = 360, H = 240, p = 26, xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+            let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+            const dx = (x1 - x0) * 0.06 || 1, dy = (y1 - y0) * 0.06 || 1; x0 -= dx; x1 += dx; y0 -= dy; y1 += dy;
+            const X = v => (p + (v - x0) / (x1 - x0) * (W - 2 * p)).toFixed(1), Y = v => (H - p - (v - y0) / (y1 - y0) * (H - 2 * p)).toFixed(1);
+            const lines = curves.map(([fn, col, dash]) => `<polyline fill="none" stroke="${col}" stroke-width="2" ${dash ? 'stroke-dasharray="5 3"' : ''} points="${Array.from({ length: 81 }, (_, i) => { const x = x0 + (x1 - x0) * i / 80; return X(x) + ',' + Y(fn(x)); }).join(' ')}"/>`).join('');
+            return `<svg viewBox="0 0 ${W} ${H}" class="w-full max-w-xl mx-auto" style="overflow:hidden"><rect x="${p}" y="${p}" width="${W - 2 * p}" height="${H - 2 * p}" fill="none" stroke="#e7d7c1"/>${lines}${pts.map(q => `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="3.2" fill="#78716c" fill-opacity="0.8"/>`).join('')}</svg>
+                <p class="text-xs flex flex-wrap justify-center gap-3 font-semibold font-sans pt-2"><span style="color:#b45309">- - line</span><span style="color:#c2410c">— parabola</span></p>`;
+        }
+
+        function runFit() {
+            const grid = $('fitGrid'), msg = $('inputMessage');
+            const fail = t => { msg.className = 'text-xs text-center font-semibold text-terracotta-600'; msg.textContent = t; grid.classList.add('hidden'); };
+            const { pts, skipped } = parseData($('dataInput').value, $('hasHeader').checked), n = pts.length;
+            if (n < 4 || new Set(pts.map(q => q[0])).size < 3) return fail('Enter at least 4 pairs with at least 3 distinct X values.');
+            const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+            const mx = xs.reduce((s, v) => s + v, 0) / n, my = ys.reduce((s, v) => s + v, 0) / n;
+            let Sxx = 0, Syy = 0, Sxy = 0; pts.forEach(([x, y]) => { Sxx += (x - mx) ** 2; Syy += (y - my) ** 2; Sxy += (x - mx) * (y - my); });
+            if (Syy === 0) return fail('Y must vary (SST = 0, R² undefined).');
+            msg.className = 'text-xs text-center font-semibold text-stone-500'; msg.textContent = `${n} observations read` + (skipped ? `, ${skipped} invalid line(s) skipped` : '') + '.';
+
+            // line
+            const bl = Sxy / Sxx, al = my - bl * mx, r2 = Sxy * Sxy / (Sxx * Syy);
+            // parabola: solve on t = x - mean(x) for stability, then convert back
+            const t = xs.map(x => x - mx), sm = k => t.reduce((s, v) => s + v ** k, 0);
+            const sol = solve([[n, sm(1), sm(2)], [sm(1), sm(2), sm(3)], [sm(2), sm(3), sm(4)]], [ys.reduce((s, v) => s + v, 0), t.reduce((s, v, i) => s + v * ys[i], 0), t.reduce((s, v, i) => s + v * v * ys[i], 0)]);
+            if (!sol) return fail('The normal equations are singular for this dataset.');
+            const c = sol[2], b = sol[1] - 2 * c * mx, a = sol[0] - sol[1] * mx + c * mx * mx;
+            const sseL = Syy - bl * Sxy, sseQ = pts.reduce((s, [x, y]) => s + (y - a - b * x - c * x * x) ** 2, 0);
+            const R2q = 1 - sseQ / Syy, adjL = 1 - (sseL / (n - 2)) / (Syy / (n - 1)), adjQ = 1 - (sseQ / (n - 3)) / (Syy / (n - 1));
+            const cq = corr2(ys, xs.map(x => a + b * x + c * x * x)), d = R2q - r2, same = Math.abs(d) < 1e-9;
+            const ok = x => `<span class="${x ? 'text-amber-700' : 'text-terracotta-700'} font-bold">${x ? '✔' : '✘'}</span>`;
+
+            grid.innerHTML = [
+                card('Linear Fit $\\hat{y} = a + b\\,x$', `<p><strong>a</strong> = ${f(al, 6)} · <strong>b</strong> = ${f(bl, 6)}</p><p><strong>SSE</strong> = ${f(sseL, 6)}</p><p><strong>R² = r²</strong> = ${f(r2, 6)}</p><p><strong>Adjusted R²</strong> (p = 2) = ${f(adjL, 6)}</p>`),
+                card('Quadratic Fit $\\hat{y} = a + b\\,x + c\\,x^2$', `<p><strong>a</strong> = ${f(a, 6)} · <strong>b</strong> = ${f(b, 6)} · <strong>c</strong> = ${f(c, 6)}</p><p><strong>SSE</strong> = ${f(sseQ, 6)}</p><p><strong>R²</strong> = ${f(R2q, 6)}</p><p><strong>Adjusted R²</strong> (p = 3) = ${f(adjQ, 6)}</p>`),
+                card('Checks', `<p>${ok(Math.abs(r2 - corr2(ys, xs.map(x => al + bl * x))) < 1e-9)} line: R² = corr(y, ŷ)² = r²</p><p>${ok(Math.abs(R2q - cq) < 1e-9)} parabola: R² = corr(y, ŷ)² = ${f(cq, 6)}</p><p>${ok(R2q >= r2 - 1e-12)} R²<sub>quad</sub> ≥ r²</p><p><strong>R²<sub>quad</sub> − r²</strong> = ${f(d, 6)}</p>`),
+                card('Scatter Plot: Line and Parabola', scatter(pts, [[x => al + bl * x, '#b45309', true], [x => a + b * x + c * x * x, '#c2410c', false]]), ''),
+                card('Interpretation', `<p class="font-sans text-xs sm:text-sm leading-relaxed text-stone-700">
+                    The line explains $r^2 = ${f(r2)}$ of the variability of $Y$; the parabola explains $R^2 = ${f(R2q)}$ (gain ${f(d)}). The line is the special case $c = 0$, so $R^2_{\\text{quad}} \\ge r^2$ always, and the gain alone proves nothing: with the adjusted $R^2$ (${f(adjL)} for the line vs ${f(adjQ)} for the parabola) the parabola is ${adjQ > adjL ? '<strong>worth</strong>' : '<strong>not worth</strong>'} its extra parameter.
+                    ${same ? '<br>Here $\\hat{c} \\approx 0$, so the best parabola collapses onto the best line and $R^2_{\\text{quad}} = r^2$ exactly, as in the theorem of Section 2: linear data, or symmetric $X$ with $Y$ odd around its center.' : `<br>Here $\\hat{c} = ${f(c)} \\ne 0$, so $R^2_{\\text{quad}} > r^2$: $R^2_{\\text{quad}}$ equals the squared correlation between $y$ and $\\hat{y}$ (${f(cq)}), not the squared Pearson correlation between $x$ and $y$.`}</p>`, 'md:col-span-2')
+            ].join('');
+            grid.classList.remove('hidden');
+            typeset(grid);
+        }
+
+        window.onload = function () {
+            $('datasetSelect').innerHTML = DATASETS.map((d, i) => `<option value="${i}">${d.name}</option>`).join('');
+            loadDataset(0);
+            runFit();
+            runPoisson();
+        };
     </script>
 </body>
 </html>
