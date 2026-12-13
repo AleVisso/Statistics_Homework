@@ -40,6 +40,8 @@
             </div>
             <nav class="flex flex-wrap justify-center gap-1.5 bg-amber-100/70 p-1.5 rounded-2xl border border-amber-200">
                 <button onclick="switchTab('section1')" id="btn-section1" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 bg-amber-600 text-white shadow-md">Ex. 1 · GBM vs OU</button>
+                <button onclick="switchTab('section2')" id="btn-section2" class="tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 text-stone-700 hover:text-amber-900 hover:bg-amber-200/50">Ex. 2 · Multinomial → Poisson</button>
+
             </nav>
         </div>
     </header>
@@ -95,6 +97,58 @@
                 <div id="sdeGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
             </div>
         </section>
+        <section id="section2" class="tab-content hidden space-y-8">
+            <div class="bg-white border border-amber-200 rounded-3xl p-6 sm:p-8 warm-glow shadow-sm max-w-5xl mx-auto space-y-6">
+                <h3 class="text-xl font-bold text-amber-900 text-center">Exercise 2 — Poisson as the Limiting Distribution of the Multinomial</h3>
+                <div class="space-y-4 text-stone-700 text-xs sm:text-sm leading-relaxed">
+                    <div class="p-5 bg-amber-50/50 border border-amber-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-amber-800 text-sm">1. Setup</h4>
+                        <p>Let $(X_{1,n}, \dots, X_{k,n}) \sim \mathrm{Multinomial}(n; p_{1,n}, \dots, p_{k,n})$ where $n\,p_{j,n} \to \lambda_j > 0$ as $n \to \infty$ for $j = 1, \dots, k-1$ (the simplest choice, keeping $\lambda_j$ fixed, is $p_{j,n} = \lambda_j/n$), and $p_{k,n} = 1 - \sum_{j=1}^{k-1} p_{j,n} \to 1$. Fix non-negative integers $x_1, \dots, x_{k-1}$ and let $s = \sum_{j=1}^{k-1} x_j$.</p>
+                    </div>
+                    <div class="p-5 bg-orange-50/50 border border-orange-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-terracotta-700">2. Proof of Convergence</h4>
+                        <p>For $n \ge s$, the joint probability mass function of $(X_{1,n}, \dots, X_{k-1,n})$ is (the last category absorbs the remaining $n - s$ trials)</p>
+                        $$ \begin{aligned} P(X_{1,n}=x_1, \dots, X_{k-1,n}=x_{k-1}) &= \frac{n!}{x_1!\cdots x_{k-1}!(n-s)!} p_{1,n}^{x_1}\cdots p_{k-1,n}^{x_{k-1}} \left(1 - \sum_{j=1}^{k-1} p_{j,n}\right)^{n-s} \\ &= \left(\prod_{j=1}^{k-1} \frac{(n\,p_{j,n})^{x_j}}{x_j!}\right) \cdot \frac{n(n-1)\cdots(n-s+1)}{n^s} \cdot \frac{\left(1 - \frac{1}{n}\sum_{j=1}^{k-1} n\,p_{j,n}\right)^n}{\left(1 - \sum_{j=1}^{k-1} p_{j,n}\right)^s}, \end{aligned} $$
+                        <p>using $n!/(n-s)! = n(n-1)\cdots(n-s+1)$ and $p_{j,n}^{x_j} = (n\,p_{j,n})^{x_j}/n^{x_j}$. Taking $n \to \infty$:</p>
+                        <ul class="list-disc list-inside space-y-1 pl-2">
+                            <li>$\prod_{j=1}^{k-1} \frac{(n\,p_{j,n})^{x_j}}{x_j!} \to \prod_{j=1}^{k-1} \frac{\lambda_j^{x_j}}{x_j!}$,</li>
+                            <li>$\frac{n(n-1)\cdots(n-s+1)}{n^s} = \prod_{m=0}^{s-1}\left(1 - \frac{m}{n}\right) \to 1$ (a finite product of factors tending to 1),</li>
+                            <li>$\left(1 - \frac{\sum_{j=1}^{k-1} n\,p_{j,n}}{n}\right)^n \to \exp\!\left(-\sum_{j=1}^{k-1}\lambda_j\right) = \prod_{j=1}^{k-1} e^{-\lambda_j}$, by the lemma: if $a_n \to a$ then $(1 - a_n/n)^n \to e^{-a}$ (take logarithms: $n\ln(1 - a_n/n) = -a_n + O(a_n^2/n) \to -a$),</li>
+                            <li>$\left(1 - \sum_{j=1}^{k-1} p_{j,n}\right)^s \to 1^s = 1$, since $p_{j,n} = O(1/n) \to 0$.</li>
+                        </ul>
+                        <p>Multiplying these limits yields
+                        $$ \lim_{n\to\infty} P(X_{1,n}=x_1, \dots, X_{k-1,n}=x_{k-1}) = \prod_{j=1}^{k-1} \frac{e^{-\lambda_j}\lambda_j^{x_j}}{x_j!}. $$
+                        Pointwise convergence of the pmf on the countable set $\mathbb{N}^{k-1}$ implies convergence in distribution (Scheffé's lemma), so $(X_{1,n}, \dots, X_{k-1,n})$ converges to independent $\mathrm{Poisson}(\lambda_j)$ variables, and the sum $X_{1,n} + \dots + X_{k-1,n}$ converges to $\mathrm{Poisson}(\lambda)$ with $\lambda = \sum_{j=1}^{k-1} \lambda_j$. $\blacksquare$</p>
+                    </div>
+                    <div class="p-5 bg-amber-50/60 border border-amber-200 rounded-2xl space-y-2">
+                        <h4 class="font-bold text-amber-800 text-sm">3. Remarks</h4>
+                        <ul class="list-disc list-inside space-y-1.5 pl-2">
+                            <li><strong>Binomial case ($k = 2$):</strong> $\mathrm{Bin}(n, \lambda/n) \to \mathrm{Poisson}(\lambda)$, the «law of rare events». Le Cam's inequality quantifies the speed: $d_{TV}\big(\mathrm{Bin}(n, \lambda/n), \mathrm{Poisson}(\lambda)\big) \le \lambda^2/n$.</li>
+                            <li><strong>Independence appears only in the limit:</strong> for finite $n$ the multinomial counts are negatively correlated, $\operatorname{Corr}(X_i, X_j) = -\sqrt{\tfrac{p_i p_j}{(1-p_i)(1-p_j)}} \approx -\tfrac{\sqrt{\lambda_i\lambda_j}}{n} \to 0$.</li>
+                            <li>The last component $X_{k,n} = n - \sum_{j<k} X_{j,n}$ diverges and is not Poisson: only the «rare» categories converge.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white border border-amber-200 rounded-3xl p-6 sm:p-8 warm-glow shadow-sm max-w-5xl mx-auto space-y-6">
+                <h3 class="text-xl font-bold text-amber-900 text-center">Numerical Check: Multinomial vs Poisson</h3>
+                <div class="bg-amber-50/60 border border-amber-200 p-6 rounded-2xl space-y-4">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs font-semibold text-stone-700">
+                        <label class="space-y-1 block">$\lambda_1$ <input type="number" id="l1" value="2" min="0.1" step="0.5" class="w-full p-2 bg-white border border-amber-300 rounded-xl font-mono font-normal"></label>
+                        <label class="space-y-1 block">$\lambda_2$ <input type="number" id="l2" value="3" min="0.1" step="0.5" class="w-full p-2 bg-white border border-amber-300 rounded-xl font-mono font-normal"></label>
+                        <label class="space-y-1 block">Trials $n$ <input type="number" id="nn" value="50" min="5" max="5000" class="w-full p-2 bg-white border border-amber-300 rounded-xl font-mono font-normal"></label>
+                        <label class="space-y-1 block">Replications <input type="number" id="mm" value="5000" min="200" max="5000" class="w-full p-2 bg-white border border-amber-300 rounded-xl font-mono font-normal"></label>
+                    </div>
+                    <p class="text-xs text-stone-600 text-center">Simulates $\mathrm{Multinomial}(n; \lambda_1/n, \lambda_2/n, 1 - (\lambda_1 + \lambda_2)/n)$ with $\lambda_1, \lambda_2$ fixed. Try $n = 10, 50, 500, 5000$: the empirical marginals approach the Poisson pmf and the correlation vanishes.</p>
+                    <p id="multiMsg" class="text-xs text-center font-semibold text-terracotta-600"></p>
+                    <div class="flex justify-center">
+                        <button onclick="runMulti()" class="px-8 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-terracotta-600 hover:from-amber-500 hover:to-terracotta-500 text-white font-bold text-xs shadow-md transition-all">Simulate Multinomial</button>
+                    </div>
+                </div>
+                <div id="multiGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            </div>
+        </section>
 
     </main>
 
@@ -117,6 +171,126 @@
             });
             $('btn-' + sectionId).className = "tab-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-300 bg-amber-600 text-white shadow-md";
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+  function pathChart(series, band, T) {
+            const W = 380, H = 220, p = 28, N = series[0].v.length - 1;
+            const all = series.flatMap(s => s.v).concat(band ? [...band[0], ...band[1]] : []);
+            let y0 = Math.min(...all), y1 = Math.max(...all); const pad = (y1 - y0) * 0.08 || 1; y0 -= pad; y1 += pad;
+            const X = i => (p + i / N * (W - 2 * p)).toFixed(1), Y = v => (H - p - (v - y0) / (y1 - y0) * (H - 2 * p)).toFixed(1);
+            let inner = '';
+            if (band) inner += `<polygon points="${[...band[1].map((v, i) => `${X(i)},${Y(v)}`), ...band[0].map((v, i) => `${X(N - i)},${Y(band[0][N - i])}`)].join(' ')}" fill="#f59e0b" fill-opacity="0.14"/>`;
+            series.forEach(s => { inner += `<polyline fill="none" stroke="${s.col}" stroke-width="${s.w}" stroke-opacity="${s.op || 1}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ''} points="${s.v.map((v, i) => `${X(i)},${Y(v)}`).join(' ')}"/>`; });
+            return frame(W, H, p, inner, '0', 'T = ' + T, y1.toFixed(1), y0.toFixed(1));
+        }
+
+        function barChart(bars, pts, dots, xmin, xmax, lab) {
+            const W = 380, H = 190, p = 26, ymax = Math.max(...bars.map(b => b[2]), ...pts.map(q => q[1])) * 1.1 || 1;
+            const X = v => p + (v - xmin) / (xmax - xmin) * (W - 2 * p), Y = v => H - p - v / ymax * (H - 2 * p);
+            let s = `<svg viewBox="0 0 ${W} ${H}" class="w-full max-w-md mx-auto"><line x1="${p}" y1="${H - p}" x2="${W - p}" y2="${H - p}" stroke="#d7ccc8"/>`;
+            bars.forEach(([a, b, h]) => { s += `<rect x="${X(a).toFixed(1)}" y="${Y(h).toFixed(1)}" width="${Math.max(1, X(b) - X(a) - 1).toFixed(1)}" height="${(H - p - Y(h)).toFixed(1)}" fill="#d97706" fill-opacity="0.45"/>`; });
+            s += dots ? pts.map(q => `<circle cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="3" fill="#c2410c"/>`).join('') : `<polyline fill="none" stroke="#c2410c" stroke-width="2" points="${pts.map(q => `${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(' ')}"/>`;
+            return s + `<text x="${p}" y="${H - 8}" font-size="9" fill="#78716c">${xmin.toFixed(1)}</text><text x="${W - p}" y="${H - 8}" font-size="9" fill="#78716c" text-anchor="end">${xmax.toFixed(1)}</text></svg>` + legend([['#d97706', '▮ empirical'], ['#c2410c', lab]]);
+        }
+
+        function histSvg(vals, pdfFn) {
+            const nb = 24; let xmin = Math.min(...vals), xmax = Math.max(...vals);
+            const pad = (xmax - xmin) * 0.08 || 1; xmin -= pad; xmax += pad;
+            const w = (xmax - xmin) / nb, c = Array(nb).fill(0);
+            vals.forEach(v => { c[Math.min(nb - 1, Math.max(0, Math.floor((v - xmin) / w)))]++; });
+            return barChart(c.map((k, i) => [xmin + i * w, xmin + (i + 1) * w, k / (vals.length * w)]), Array.from({ length: 81 }, (_, i) => { const x = xmin + (xmax - xmin) * i / 80; return [x, pdfFn(x)]; }), false, xmin, xmax, '— theoretical pdf at T');
+        }
+
+         const stat = a => { const n = a.length, m = a.reduce((s, v) => s + v, 0) / n, m2 = a.reduce((s, v) => s + (v - m) ** 2, 0) / n, m3 = a.reduce((s, v) => s + (v - m) ** 3, 0) / n; return [m, Math.sqrt(m2 * n / (n - 1)), m3 / Math.pow(m2, 1.5)]; };
+
+        function runSDE() {
+            const grid = $('sdeGrid');
+            const x0 = num('x0', 10), T = Math.max(0.5, num('horizon', 5)), N = Math.min(1000, Math.max(50, Math.round(num('steps', 250)))), M = Math.min(3000, Math.max(50, Math.round(num('paths', 500))));
+            const muG = num('muGbm', 0.15), sG = Math.max(0.01, num('sigG', 0.25)), th = Math.max(0.05, num('thetaOu', 1.5)), muO = num('muOu', 10), sO = Math.max(0.01, num('sigO', 2));
+            if (x0 <= 0) { grid.innerHTML = card('Invalid input', '<p class="text-terracotta-700 font-bold">GBM requires $X_0 &gt; 0$.</p>'); typeset(grid); return; }
+            const dt = T / N, sq = Math.sqrt(dt), decay = Math.exp(-th * dt), ouVol = sO * Math.sqrt((1 - Math.exp(-2 * th * dt)) / (2 * th)), h = Math.round(N / 2);
+            const sumG = Array(N + 1).fill(0), sumO = Array(N + 1).fill(0), sampG = [], sampO = [], termG = [], termO = [], midG = [], midO = [];
+            let negO = 0;
+
+            for (let m = 0; m < M; m++) {
+                let x = x0, y = x0, neg = false;
+                const pg = m < 18 ? [x] : null, po = m < 18 ? [y] : null;
+                sumG[0] += x; sumO[0] += y;
+                for (let k = 1; k <= N; k++) {
+                    const z = randn();
+                    x *= Math.exp((muG - 0.5 * sG * sG) * dt + sG * sq * z);
+                    y = y * decay + muO * (1 - decay) + ouVol * z;
+                    sumG[k] += x; sumO[k] += y; if (y <= 0) neg = true;
+                    if (pg) { pg.push(x); po.push(y); }
+                    if (k === h) { midG.push(x); midO.push(y); }
+                }
+                if (pg) { sampG.push(pg); sampO.push(po); }
+                termG.push(x); termO.push(y); if (neg) negO++;
+            }
+
+            const tm = Array.from({ length: N + 1 }, (_, k) => k * dt);
+            const mG = tm.map(t => x0 * Math.exp(muG * t)), sdG = t => x0 * Math.exp(muG * t) * Math.sqrt(Math.max(0, Math.exp(sG * sG * t) - 1));
+            const loG = tm.map(t => x0 * Math.exp((muG - 0.5 * sG * sG) * t - 1.96 * sG * Math.sqrt(t))), hiG = tm.map(t => x0 * Math.exp((muG - 0.5 * sG * sG) * t + 1.96 * sG * Math.sqrt(t)));
+            const sdO = t => sO * Math.sqrt((1 - Math.exp(-2 * th * t)) / (2 * th)), mO = tm.map(t => x0 * Math.exp(-th * t) + muO * (1 - Math.exp(-th * t)));
+            const loO = tm.map((t, k) => mO[k] - 1.96 * sdO(t)), hiO = tm.map((t, k) => mO[k] + 1.96 * sdO(t));
+            const empG = sumG.map(s => s / M), empO = sumO.map(s => s / M);
+            const [aG, dG, skG] = stat(termG), [aO, dO, skO] = stat(termO), [, dGm] = stat(midG), [, dOm] = stat(midO);
+            const e = Math.exp(sG * sG * T), skTh = (e + 2) * Math.sqrt(e - 1);
+            const pNegT = 0.5 * erfc(Math.abs(mO[N]) / sdO(T) / Math.SQRT2) * (mO[N] >= 0 ? 1 : 0) + (mO[N] < 0 ? 1 - 0.5 * erfc(Math.abs(mO[N]) / sdO(T) / Math.SQRT2) : 0);
+
+            const muL = Math.log(x0) + (muG - 0.5 * sG * sG) * T, sdL = sG * Math.sqrt(T);
+            const pdfG = x => x <= 0 ? 0 : Math.exp(-((Math.log(x) - muL) ** 2) / (2 * sdL * sdL)) / (x * sdL * Math.sqrt(2 * Math.PI));
+            const pdfO = y => Math.exp(-((y - mO[N]) ** 2) / (2 * sdO(T) ** 2)) / (sdO(T) * Math.sqrt(2 * Math.PI));
+            const lg = [['#d97706', '― sample paths'], ['#c2410c', '― empirical mean'], ['#292524', '- - theoretical mean, shaded 95% band']];
+            const mk = (samp, emp, th_, lo, hi) => pathChart([...samp.map(v => ({ v, col: '#d97706', w: 1.1, op: 0.28 })), { v: th_, col: '#292524', w: 1.8, dash: '4 3' }, { v: emp, col: '#c2410c', w: 2.2 }], [lo, hi], T) + legend(lg);
+
+            grid.innerHTML = [
+                card('1. Geometric Brownian Motion (GBM) Trajectories',
+                    `<p><strong>Terminal Mean:</strong> ${f(aG)} (theory ${f(mG[N])})</p><p><strong>Terminal Std Dev:</strong> ${f(dG)} (theory ${f(sdG(T))})</p><p><strong>Terminal skewness:</strong> ${f(skG)} (theory ${f(skTh)})</p><p><strong>Paths that ever hit ≤ 0:</strong> 0 (strictly positive)</p>` + mk(sampG, empG, mG, loG, hiG)),
+                card('2. Ornstein–Uhlenbeck (OU) Trajectories',
+                    `<p><strong>Terminal Mean:</strong> ${f(aO)} (theory ${f(mO[N])}, target $\\mu_{\\text{OU}}=${f(muO, 2)}$)</p><p><strong>Terminal Std Dev:</strong> ${f(dO)} (theory ${f(sdO(T))}, stationary $\\sigma/\\sqrt{2\\theta}=${f(sO / Math.sqrt(2 * th))}$)</p><p><strong>Terminal skewness:</strong> ${f(skO)} (theory 0)</p><p><strong>Paths that ever hit ≤ 0:</strong> ${(negO / M * 100).toFixed(1)}%</p>` + mk(sampO, empO, mO, loO, hiO)),
+                card('3. Same Noise, One Path Each', pathChart([{ v: sampG[0], col: '#c2410c', w: 2 }, { v: sampO[0], col: '#b45309', w: 2, dash: '5 3' }], null, T) + legend([['#c2410c', '― GBM'], ['#b45309', '- - OU (same $Z_k$)']]) + '<p class="font-sans text-stone-600">Identical Gaussian shocks produce very different paths: GBM scales each shock by its current level and drifts at rate $\\mu$, OU adds it and is pulled back toward $\\mu_{\\text{OU}}$.</p>'),
+                card('4. Quantitative Comparison',
+                    tbl(['', 'GBM', 'OU'], [['Std at $T/2$', f(dGm), f(dOm)], ['Std at $T$', f(dG), f(dO)], ['Std growth $T/2 \\to T$', '×' + f(dG / dGm, 2), '×' + f(dO / dOm, 2)], ['Skewness at $T$', f(skG, 2), f(skO, 2)], ['$P(\\text{value} \\le 0)$ at $T$', '0', f(pNegT)]]) + '<p class="font-sans text-stone-600">GBM dispersion keeps growing (non-stationary, positive, right-skewed); OU dispersion saturates (stationary, symmetric, can go negative).</p>'),
+                card('Terminal Distribution $X_T$ (Log-Normal)', histSvg(termG, pdfG)),
+                card('Terminal Distribution $Y_T$ (Gaussian)', histSvg(termO, pdfO))
+            ].join('');
+            typeset(grid);
+        }
+
+        /* ---------- Exercise 2: Multinomial -> Poisson ---------- */
+        const poisPmf = (mu, K) => { const p = [Math.exp(-mu)]; for (let j = 1; j <= K; j++) p.push(p[j - 1] * mu / j); return p; };
+        const binPmf = (n, q, K) => { const p = [Math.pow(1 - q, n)]; for (let j = 1; j <= K; j++) p.push(j > n ? 0 : p[j - 1] * (n - j + 1) / j * q / (1 - q)); return p; };
+        function tvBinPois(n, lam) {
+            const K = Math.ceil(lam + 10 * Math.sqrt(lam) + 30), a = binPmf(n, lam / n, K), b = poisPmf(lam, K); let s = 0, sa = 0, sb = 0;
+            for (let j = 0; j <= K; j++) { s += Math.abs(a[j] - b[j]); sa += a[j]; sb += b[j]; }
+            return (s + Math.abs(sa - sb)) / 2;   // the last term accounts for the mass beyond K
+        }
+
+        function runMulti() {
+            const l1 = Math.max(0.1, num('l1', 2)), l2 = Math.max(0.1, num('l2', 3)), n = Math.min(5000, Math.max(5, Math.round(num('nn', 50)))), M = Math.min(5000, Math.max(200, Math.round(num('mm', 5000))));
+            const msg = $('multiMsg'), grid = $('multiGrid');
+            if (n <= l1 + l2) { msg.textContent = 'Need n > λ1 + λ2 so that the last category has a positive probability.'; grid.innerHTML = ''; return; }
+            msg.textContent = '';
+            const p1 = l1 / n, p2 = l2 / n, c2 = p1 + p2, c1 = new Array(n + 1).fill(0), cc2 = new Array(n + 1).fill(0), xs = [], ys = [];
+            for (let m = 0; m < M; m++) {
+                let a = 0, b = 0;
+                for (let i = 0; i < n; i++) { const u = Math.random(); if (u < p1) a++; else if (u < c2) b++; }
+                c1[a]++; cc2[b]++; xs.push(a); ys.push(b);
+            }
+            const mx = xs.reduce((s, v) => s + v, 0) / M, my = ys.reduce((s, v) => s + v, 0) / M;
+            let sxy = 0, sxx = 0, syy = 0; xs.forEach((v, i) => { sxy += (v - mx) * (ys[i] - my); sxx += (v - mx) ** 2; syy += (ys[i] - my) ** 2; });
+            const rho = -Math.sqrt(p1 * p2 / ((1 - p1) * (1 - p2)));
+            const chart = (cnt, lam) => { const K = Math.ceil(lam + 4 * Math.sqrt(lam) + 3), pm = poisPmf(lam, K); return barChart(pm.map((_, j) => [j - 0.5, j + 0.5, (cnt[j] || 0) / M]), pm.map((v, j) => [j, v]), true, -0.5, K + 0.5, '● Poisson pmf'); };
+            const tv = (cnt, lam) => { const K = Math.max(Math.ceil(lam + 10 * Math.sqrt(lam) + 30), 0), pm = poisPmf(lam, K); let s = 0; for (let j = 0; j <= K; j++) s += Math.abs((cnt[j] || 0) / M - pm[j]); return s / 2; };
+            const rows = [5, 10, 20, 50, 100, 500, 2000, 10000].filter(v => v > l1 + l2).map(v => { const d = tvBinPois(v, l1); return [v, d.toExponential(3), f(d * v, 4), (l1 * l1 / v).toExponential(3)]; });
+
+            grid.innerHTML = [
+                card(`Marginal $X_1$: $\\mathrm{Bin}(n, \\lambda_1/n)$ vs $\\mathrm{Poisson}(\\lambda_1)$`, `<p><strong>Mean:</strong> ${f(mx)} (target ${f(l1)})</p><p><strong>Variance:</strong> ${f(sxx / (M - 1))} (multinomial ${f(n * p1 * (1 - p1))}, Poisson ${f(l1)})</p><p><strong>TV(empirical, Poisson):</strong> ${f(tv(c1, l1))} (includes Monte Carlo noise)</p>` + chart(c1, l1)),
+                card(`Marginal $X_2$ vs $\\mathrm{Poisson}(\\lambda_2)$`, `<p><strong>Mean:</strong> ${f(my)} (target ${f(l2)})</p><p><strong>Variance:</strong> ${f(syy / (M - 1))} (multinomial ${f(n * p2 * (1 - p2))}, Poisson ${f(l2)})</p><p><strong>TV(empirical, Poisson):</strong> ${f(tv(cc2, l2))}</p>` + chart(cc2, l2)),
+                card('Dependence Between $X_1$ and $X_2$', `<p><strong>Empirical correlation:</strong> ${f(sxy / Math.sqrt(sxx * syy))}</p><p><strong>Multinomial theory:</strong> ${f(rho)}</p><p><strong>Limit ($n \\to \\infty$):</strong> 0 (independent Poissons)</p><p class="font-sans text-stone-600">The negative correlation is $O(1/n)$: a trial that falls in category 1 cannot fall in category 2.</p>`),
+                card('Exact Convergence Rate (no simulation)', `<p class="font-sans text-stone-600">$d_{TV}(\\mathrm{Bin}(n, \\lambda_1/n), \\mathrm{Poisson}(\\lambda_1))$ against Le Cam's bound $\\lambda_1^2/n$:</p>` + tbl(['$n$', 'TV distance', '$n \\cdot$ TV', 'Le Cam bound'], rows) + '<p class="font-sans text-stone-600">TV decays like $1/n$ (the column $n \\cdot$ TV stabilizes) and stays below the bound.</p>')
+            ].join('');
+            typeset(grid);
         }
         window.onload = function () { runSDE(); runMulti(); runBounds(); };
     </script>
