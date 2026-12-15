@@ -149,7 +149,54 @@
                 <div id="multiGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
             </div>
         </section>
+         <section id="section3" class="tab-content hidden space-y-8">
+            <div class="bg-white border border-amber-200 rounded-3xl p-6 sm:p-8 warm-glow shadow-sm max-w-5xl mx-auto space-y-6">
+                <h3 class="text-xl font-bold text-amber-900 text-center">Exercise 3 — Markov's and Chebyshev's Inequalities</h3>
+                <div class="space-y-4 text-stone-700 text-xs sm:text-sm leading-relaxed">
+                    <div class="p-5 bg-amber-50/50 border border-amber-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-amber-800 text-sm">1. Markov's Inequality</h4>
+                        <p><strong>Theorem.</strong> If $X \ge 0$ a.s. with $\mathbb{E}[X] < \infty$ and $a > 0$, then $P(X \ge a) \le \dfrac{\mathbb{E}[X]}{a}$.</p>
+                        <p><strong>Proof (general).</strong> Since $X \ge 0$, $X \ge a\,\mathbf{1}_{\{X \ge a\}}$ pointwise. Taking expectations (monotonicity), $\mathbb{E}[X] \ge a\,\mathbb{E}[\mathbf{1}_{\{X \ge a\}}] = a\,P(X \ge a)$. Explicitly:</p>
+                        <ul class="list-disc list-inside space-y-1.5 pl-2">
+                            <li><strong>Discrete case:</strong> $\mathbb{E}[X] = \sum_{x \ge 0} x\,p(x) \ge \sum_{x \ge a} x\,p(x) \ge a \sum_{x \ge a} p(x) = a\,P(X \ge a)$.</li>
+                            <li><strong>Continuous case:</strong> $\mathbb{E}[X] = \int_0^\infty x\,f(x)\,dx = \int_0^a x\,f(x)\,dx + \int_a^\infty x\,f(x)\,dx \ge 0 + \int_a^\infty a\,f(x)\,dx = a\,P(X \ge a)$.</li>
+                        </ul>
+                        <p>Dividing by $a > 0$ gives $P(X \ge a) \le \mathbb{E}[X]/a$. $\blacksquare$</p>
+                    </div>
+                    <div class="p-5 bg-orange-50/50 border border-orange-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-terracotta-700">2. Chebyshev's Inequality</h4>
+                        <p><strong>Theorem.</strong> Let $Y$ have finite mean $\mu = \mathbb{E}[Y]$ and variance $\sigma^2 = \operatorname{Var}(Y)$. For any $k > 0$,
+                        $$ P(|Y - \mu| \ge k) \le \frac{\sigma^2}{k^2}. $$
+                        <strong>Proof (from Markov).</strong> Because $t \mapsto t^2$ is strictly increasing on $[0, \infty)$, the events $\{|Y - \mu| \ge k\}$ and $\{(Y - \mu)^2 \ge k^2\}$ coincide. Applying Markov to $X = (Y - \mu)^2 \ge 0$ with $a = k^2 > 0$:
+                        $$ P(|Y - \mu| \ge k) = P\big((Y - \mu)^2 \ge k^2\big) \le \frac{\mathbb{E}[(Y - \mu)^2]}{k^2} = \frac{\sigma^2}{k^2}. \qquad \blacksquare $$
+                        <strong>Direct proof for a continuous $Y$ with density $f$.</strong> Splitting the variance integral,
+                        $$ \sigma^2 = \int_{-\infty}^{\infty} (y-\mu)^2 f(y)\,dy \ge \int_{|y-\mu| \ge k} (y-\mu)^2 f(y)\,dy \ge k^2 \int_{|y-\mu| \ge k} f(y)\,dy = k^2\,P(|Y-\mu| \ge k). $$
+                        With $k = c\sigma$: $P(|Y - \mu| \ge c\sigma) \le 1/c^2$.</p>
+                    </div>
+                    <div class="p-5 bg-amber-50/60 border border-amber-200 rounded-2xl space-y-2">
+                        <h4 class="font-bold text-amber-800 text-sm">3. Extensions, Sharpness and Consequences</h4>
+                        <ul class="list-disc list-inside space-y-1.5 pl-2">
+                            <li><strong>Generalization:</strong> for any non-decreasing $g \ge 0$ with $g(a) > 0$, $P(X \ge a) \le \mathbb{E}[g(X)]/g(a)$. Markov is $g(x) = x$, Chebyshev is $g(x) = x^2$ applied to $|Y - \mu|$, and $g(x) = e^{tx}$ gives the Chernoff bounds (exponentially small tails).</li>
+                            <li><strong>Sharpness:</strong> Markov is attained by $X \in \{0, a\}$ with $P(X = a) = p$ (then $\mathbb{E}[X] = ap$ and $P(X \ge a) = p$). Chebyshev is attained by $P(Y = \mu \pm k) = \frac{1}{2c^2}$, $P(Y = \mu) = 1 - \frac{1}{c^2}$ with $k = c\sigma$. For «nice» laws both bounds are very loose (see the table below).</li>
+                            <li><strong>Weak LLN:</strong> for i.i.d. $X_i$ with variance $\sigma^2$, $P(|\bar{X}_n - \mu| \ge \varepsilon) \le \sigma^2/(n\varepsilon^2) \to 0$, i.e. $\bar{X}_n \xrightarrow{P} \mu$.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
 
+            <div class="bg-white border border-amber-200 rounded-3xl p-6 sm:p-8 warm-glow shadow-sm max-w-5xl mx-auto space-y-6">
+                <h3 class="text-xl font-bold text-amber-900 text-center">Bounds vs Exact Tail Probabilities</h3>
+                <div class="flex justify-center items-center gap-2 text-xs font-semibold text-stone-700">
+                    <label>Distribution:</label>
+                    <select id="distSel" onchange="runBounds()" class="p-2 bg-white border border-amber-300 rounded-xl text-xs">
+                        <option value="exp">Exponential(1)</option>
+                        <option value="unif">Uniform(0, 1)</option>
+                        <option value="norm">Normal(0, 1)</option>
+                    </select>
+                </div>
+                <div id="boundsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            </div>
+        </section>
     </main>
 
     <script>
@@ -257,7 +304,6 @@
             typeset(grid);
         }
 
-        /* ---------- Exercise 2: Multinomial -> Poisson ---------- */
         const poisPmf = (mu, K) => { const p = [Math.exp(-mu)]; for (let j = 1; j <= K; j++) p.push(p[j - 1] * mu / j); return p; };
         const binPmf = (n, q, K) => { const p = [Math.pow(1 - q, n)]; for (let j = 1; j <= K; j++) p.push(j > n ? 0 : p[j - 1] * (n - j + 1) / j * q / (1 - q)); return p; };
         function tvBinPois(n, lam) {
@@ -291,6 +337,22 @@
                 card('Exact Convergence Rate (no simulation)', `<p class="font-sans text-stone-600">$d_{TV}(\\mathrm{Bin}(n, \\lambda_1/n), \\mathrm{Poisson}(\\lambda_1))$ against Le Cam's bound $\\lambda_1^2/n$:</p>` + tbl(['$n$', 'TV distance', '$n \\cdot$ TV', 'Le Cam bound'], rows) + '<p class="font-sans text-stone-600">TV decays like $1/n$ (the column $n \\cdot$ TV stabilizes) and stays below the bound.</p>')
             ].join('');
             typeset(grid);
+        }
+         const DISTS = {
+            exp: { EX: 1, mu: 1, sd: 1, sf: a => Math.exp(-a), two: k => Math.exp(-(1 + k)) + (k < 1 ? 1 - Math.exp(-(1 - k)) : 0), mk: 'X ~ Exp(1)' },
+            unif: { EX: 0.5, mu: 0.5, sd: Math.sqrt(1 / 12), sf: a => Math.min(1, Math.max(0, 1 - a)), two: k => Math.max(0, 1 - 2 * k), mk: 'X ~ Unif(0,1)' },
+            norm: { EX: Math.sqrt(2 / Math.PI), mu: 0, sd: 1, sf: a => erfc(a / Math.SQRT2), two: k => erfc(k / Math.SQRT2), mk: '|Z| with Z ~ N(0,1)' }
+        };
+        function runBounds() {
+            const d = DISTS[$('distSel').value], ok = (e, b) => (e <= b + 1e-9 ? '<span class="text-amber-700 font-bold">✔</span>' : '<span class="text-terracotta-700 font-bold">✘</span>');
+            const mrows = [1, 2, 3, 5].map(c => { const a = c * d.EX, e = d.sf(a), b = d.EX / a; return [`${c}·E[X] = ${f(a, 3)}`, f(e), f(b), ok(e, b), e > 0 ? '×' + f(b / e, 1) : '—']; });
+            const crows = [1, 1.5, 2, 3, 4].map(c => { const k = c * d.sd, e = d.two(k), b = Math.min(1, 1 / (c * c)); return [`${c}σ = ${f(k, 3)}`, f(e), f(b), ok(e, b), e > 1e-9 ? '×' + f(b / e, 1) : '—']; });
+            const head = ['Threshold', 'Exact', 'Bound', 'Holds', 'Looseness'];
+            $('boundsGrid').innerHTML = [
+                card(`Markov: $P(X \\ge a) \\le \\mathbb{E}[X]/a$ (${d.mk}, $\\mathbb{E}[X] = ${f(d.EX)}$)`, tbl(head, mrows)),
+                card(`Chebyshev: $P(|Y - \\mu| \\ge c\\sigma) \\le 1/c^2$ ($\\mu = ${f(d.mu)}$, $\\sigma = ${f(d.sd)}$)`, tbl(head, crows))
+            ].join('') + `<p class="md:col-span-2 text-xs text-stone-600 text-center">Both bounds always hold, but they use only the mean (Markov) or mean and variance (Chebyshev), so they are far from the exact tail for these well-behaved laws.</p>`;
+            typeset($('boundsGrid'));
         }
         window.onload = function () { runSDE(); runMulti(); runBounds(); };
     </script>
